@@ -3,6 +3,7 @@ package com.prasoon.panoramastitching;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -49,6 +50,7 @@ public class PanoramaStitchingActivity extends AppCompatActivity {
     private Camera mCam = null;
     private boolean isPreview; // Is the camera frame displaying?
     private boolean safeToTakePicture = true; // Is it safe to capture a picture?
+    private boolean isProcessing = false; // Is a panorama being stitched?
 
     ProgressDialog ringProgressDialog;
 
@@ -120,6 +122,58 @@ public class PanoramaStitchingActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onDestroy() {
+        if (ringProgressDialog != null) {
+            ringProgressDialog.dismiss();
+            ringProgressDialog = null;
+        }
+        super.onDestroy();
+    }
+
+    // Must be called on the UI thread, like every other access to the list
+    private void discardImages(List<Mat> images) {
+        for (Mat image : images) {
+            image.release();
+        }
+        images.clear();
+    }
+
+    // Stitches the images and writes the panorama. Returns the file name, or null on failure.
+    private String stitchAndSave(List<Mat> images) {
+        Mat result = new Mat();
+        try {
+            // Create a long array to store all image address
+            long[] addresses = new long[images.size()];
+            for (int i = 0; i < addresses.length; i++) {
+                addresses[i] = images.get(i).getNativeObjAddr();
+            }
+
+            // Call the OpenCV C++ code to perform stitching process
+            int ret = NativePanorama.processPanorama(addresses, result.getNativeObjAddr());
+            Log.i("Panorama", "ret " + ret);
+            if (ret != 1) {
+                return null;
+            }
+
+            // Save the image to external storage
+            File directory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES);
+            directory.mkdirs();
+            String fileName = directory + "/openCV_" + System.currentTimeMillis() + ".png";
+            if (!Highgui.imwrite(fileName, result)) {
+                Log.i("Panorama", "Fail writing image to external storage " + fileName);
+                return null;
+            }
+            Log.i("Panorama", "SUCCESS writing image to external storage " + fileName);
+            return fileName;
+        } catch (Exception | OutOfMemoryError e) {
+            Log.e("Panorama", "Stitching failed", e);
+            return null;
+        } finally {
+            result.release();
+        }
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
@@ -187,15 +241,17 @@ public class PanoramaStitchingActivity extends AppCompatActivity {
                         mSurfaceViewOnTop.getHolder().unlockCanvasAndPost(canvas);
                     }
                 }
-                mCam.startPreview();
-                safeToTakePicture = true;
+                if (mCam != null) {
+                    mCam.startPreview();
+                    safeToTakePicture = true;
+                }
             }
         };
 
         View.OnClickListener captureOnClickLister = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (mCam != null && safeToTakePicture) {
+                if (mCam != null && safeToTakePicture && !isProcessing) {
                     // set the flag to false so we don't take 2 pictures at the same time
                     safeToTakePicture = false;
                     mCam.takePicture(null, null, jpegCallback);
@@ -206,96 +262,64 @@ public class PanoramaStitchingActivity extends AppCompatActivity {
 
 
         saveBtn = findViewById(R.id.save);
-        Runnable imageProcessingRunnable = new Runnable() {
-            @Override
-            public void run() {
-                showProcessingDialog();
-                // TODO: implement OpenCV parts
-                try {
-                    // Create a long array to store all image address
-                    int elems = listImage.size();
-                    Log.i("Panorama","elems " +  elems);
-
-                    long[] tempobjadr = new long[elems];
-                    for (int i = 0; i < elems; i++) {
-                        tempobjadr[i] = listImage.get(i).getNativeObjAddr();
-                        Log.i("Panorama","tempobjadr["+i+"] " +  tempobjadr[i]);
-
-                    }
-
-                    // Create a Mat to store the final panorama image
-                    Mat result = new Mat();
-                    // Call the OpenCV C++ code to perform stitching process
-                    int ret = NativePanorama.processPanorama(tempobjadr, result.getNativeObjAddr());
-                    if(ret==0){
-                        Log.i("Panorama","ret " +  ret);
-                    }
-                    else{
-                        Log.i("Panorama","ret " +  ret);
-                    }
-                    // Save the image to external storage
-                    String directoryName = Environment.DIRECTORY_PICTURES;
-                    File sdcard = Environment.getExternalStoragePublicDirectory(directoryName);
-
-                    sdcard.mkdirs();
-                    final String fileName = sdcard + "/openCV_" + System.currentTimeMillis() + ".png";
-                    try {
-                        boolean bool = Highgui.imwrite(fileName, result);
-                        if (bool)
-                            Log.i("Panorama","SUCCESS writing image to external storage" +  fileName);
-                        else
-                            Log.i("Panorama", "Fail writing image to external storage" + fileName);
-
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (ret ==1 ){
-                                Toast.makeText(getApplicationContext(), "File saved at: " + fileName, Toast.LENGTH_LONG).show();
-                            }else
-                            Toast.makeText(getApplicationContext(), "File NOT saved. ", Toast.LENGTH_LONG).show();
-
-                        }
-                    });
-                    listImage.clear();
-                }catch (Exception e){
-                    e.printStackTrace();
-                }
-                closeProcessingDialog();
-            }
-
-            private void closeProcessingDialog() {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        mCam.startPreview();
-                        ringProgressDialog.dismiss();
-                    }
-                });
-            }
-
-            private void showProcessingDialog() {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        mCam.stopPreview();
-                        ringProgressDialog = ProgressDialog.show(PanoramaStitchingActivity.this, "", "Panorama", true);
-                        ringProgressDialog.setCancelable(false);
-                    }
-                });
-            }
-        };
-
         View.OnClickListener saveOnClickListener = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                // Ignore taps while stitching or while a picture is still being taken
+                if (mCam == null || isProcessing || !safeToTakePicture) {
+                    return;
+                }
+                if (listImage.size() < 2) {
+                    Toast.makeText(getApplicationContext(), "Capture at least two pictures.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                isProcessing = true;
+                mCam.stopPreview();
+                ringProgressDialog = ProgressDialog.show(PanoramaStitchingActivity.this, "", "Panorama", true);
+                ringProgressDialog.setCancelable(false);
 
-                Thread thread = new Thread(imageProcessingRunnable);
-                thread.start();
+                // The worker thread gets its own copy of the list
+                List<Mat> images = new ArrayList<>(listImage);
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        String fileName = stitchAndSave(images);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                onProcessingFinished(fileName);
+                            }
+                        });
+                    }
+                }).start();
+            }
+
+            private void onProcessingFinished(String fileName) {
+                isProcessing = false;
+                if (isDestroyed()) {
+                    return;
+                }
+                if (ringProgressDialog != null) {
+                    ringProgressDialog.dismiss();
+                    ringProgressDialog = null;
+                }
+                // The camera is null if the app is in the background
+                if (mCam != null) {
+                    mCam.startPreview();
+                    safeToTakePicture = true;
+                }
+                if (fileName != null) {
+                    discardImages(listImage);
+                    Toast.makeText(getApplicationContext(), "File saved at: " + fileName, Toast.LENGTH_LONG).show();
+                } else if (!isFinishing()) {
+                    // Keep the pictures unless the user chooses to start over
+                    new AlertDialog.Builder(PanoramaStitchingActivity.this)
+                            .setMessage("File NOT saved. Keep the captured pictures?")
+                            .setPositiveButton("Keep", null)
+                            .setNegativeButton("Discard", (dialog, which) -> discardImages(listImage))
+                            .setCancelable(false)
+                            .show();
+                }
             }
         };
         saveBtn.setOnClickListener(saveOnClickListener);

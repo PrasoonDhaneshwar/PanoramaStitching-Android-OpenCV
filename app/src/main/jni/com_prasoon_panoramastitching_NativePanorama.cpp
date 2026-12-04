@@ -25,7 +25,7 @@ JNIEXPORT jint JNICALL Java_com_prasoon_panoramastitching_NativePanorama_process
 
         // Reduce the resolution for fast computation
         float scale = 1000.0f / curimage.rows;
-        resize(newimage, newimage, Size(scale * curimage.rows, scale * curimage.cols));
+        resize(newimage, newimage, Size(scale * curimage.cols, scale * curimage.rows));
         // resize(newimage, newimage, Size(800,600));
 
         imgVec.push_back(newimage);
@@ -33,14 +33,11 @@ JNIEXPORT jint JNICALL Java_com_prasoon_panoramastitching_NativePanorama_process
 
   Mat & result  = *(Mat*) outputAddress;
 
+  // The default resolutions and confidence threshold are used
   Stitcher stitcher = Stitcher::createDefault(true);
-  Stitcher::Status status = stitcher.stitch(imgVec, result);
-  stitcher.setRegistrationResol(-1); /// 0.6
-  stitcher.setSeamEstimationResol(-1);   /// 0.1
-  stitcher.setCompositingResol(-1);   //1
-  stitcher.setPanoConfidenceThresh(-1);   //1
   stitcher.setWaveCorrection(true);
   stitcher.setWaveCorrectKind(detail::WAVE_CORRECT_HORIZ);
+  Stitcher::Status status = stitcher.stitch(imgVec, result);
 
    if (status != Stitcher::OK){
                   ret=0;

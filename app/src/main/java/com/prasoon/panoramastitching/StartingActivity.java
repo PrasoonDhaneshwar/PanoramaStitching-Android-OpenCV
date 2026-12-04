@@ -9,6 +9,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.widget.Toast;
 
 public class StartingActivity extends AppCompatActivity {
     private int REQUEST_CODE = 1;
@@ -39,6 +40,20 @@ public class StartingActivity extends AppCompatActivity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        verifyPermissions();
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CODE) {
+            return;
+        }
+        // Don't request again after a denial, otherwise the request can loop forever
+        boolean granted = grantResults.length > 0;
+        for (int result : grantResults) {
+            granted &= result == PackageManager.PERMISSION_GRANTED;
+        }
+        if (granted) {
+            verifyPermissions();
+        } else {
+            Toast.makeText(this, "Camera and storage permissions are required.", Toast.LENGTH_LONG).show();
+            finish();
+        }
     }
 }

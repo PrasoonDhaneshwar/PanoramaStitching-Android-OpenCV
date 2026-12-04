@@ -10,8 +10,12 @@ android {
         applicationId "com.prasoon.panoramastitching"
         minSdkVersion 22
         targetSdkVersion 28
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+
+        ndk {
+            abiFilters 'armeabi-v7a'
+        }
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -19,8 +23,23 @@ android {
     sourceSets.main {
         jni.srcDirs = [] //disable automatic ndk-build call
     }
+    // Machine-specific paths: set ndk.dir and opencv.dir in local.properties
+    def localProperties = new Properties()
+    def localPropertiesFile = rootProject.file('local.properties')
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.withInputStream { localProperties.load(it) }
+    }
+    def ndkDir = localProperties.getProperty('ndk.dir')
+    def openCvDir = localProperties.getProperty('opencv.dir')
+
     task ndkBuild(type: Exec, description: 'Compile JNI source via NDK') {
-        commandLine "D:\\AndroidStudioProjects\\sdk\\ndk\\17.2.4988734\\ndk-build.cmd",
+        doFirst {
+            if (!ndkDir || !openCvDir) {
+                throw new GradleException('Set ndk.dir and opencv.dir in local.properties')
+            }
+        }
+        commandLine "${ndkDir}/ndk-build.cmd",
+                "OPENCVROOT=${openCvDir?.replace('\\', '/')}",
                 'NDK_PROJECT_PATH=build/intermediates/ndk',
                 'NDK_LIBS_OUT=src/main/jniLibs',
                 'APP_BUILD_SCRIPT=src/main/jni/Android.mk',

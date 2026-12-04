@@ -2,8 +2,10 @@ LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 
-#opencv
-OPENCVROOT:= D:\AndroidStudioProjects\opencv-2.4.13.2-android-sdk\OpenCV-android-sdk
+#opencv: OPENCVROOT is passed in by app/build.gradle from opencv.dir in local.properties
+ifndef OPENCVROOT
+$(error OPENCVROOT is not set)
+endif
 OPENCV_CAMERA_MODULES:=on
 OPENCV_INSTALL_MODULES:=on
 OPENCV_LIB_TYPE:=SHARED
