@@ -18,14 +18,16 @@ Both are debug builds signed with different keys, so uninstall 1.0 before instal
 
 ## Building:
 
-Requires JDK 11, Android NDK r17c and the OpenCV 2.4.13.2 Android SDK. Add their locations to `local.properties`:
+These steps are for the 3.0 work in progress. Requires JDK 17 or newer, the Android SDK (Gradle installs
+NDK 30.0.16248370 and CMake 4.1.2 if their licenses are accepted) and the OpenCV 4.14.0 Android SDK from
+the [OpenCV releases page](https://github.com/opencv/opencv/releases/tag/4.14.0). Add its location to
+`local.properties`:
 
 ```
-ndk.dir=C\:/path/to/android-ndk-r17c
-opencv.dir=C\:/path/to/OpenCV-android-sdk
+opencv4.dir=C\:/path/to/OpenCV-android-sdk
 ```
 
-Then run `gradlew assembleDebug` with `JAVA_HOME` set to JDK 11.
+Then run `gradlew assembleDebug`.
 
 ## input:
 
