@@ -1,3 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Super Panorama</string>
+    <string name="count" translatable="false">%1$d/%2$d</string>
+    <string name="jpg" translatable="false">JPG</string>
+    <string name="png" translatable="false">PNG</string>
+
+    <!-- Almost every control is an icon, so these are read by TalkBack -->
+    <string name="cd_settings">Settings</string>
+    <string name="cd_camera">New panorama with camera</string>
+    <string name="cd_gallery">Import photos from gallery</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_shutter">Take photo</string>
+    <string name="cd_undo">Undo last photo</string>
+    <string name="cd_stitch">Stitch the photos</string>
+    <string name="cd_delete">Delete photo</string>
+    <string name="cd_retake">Retake photo</string>
+    <string name="cd_cancel_stitch">Cancel stitching</string>
+    <string name="cd_stitching">Stitching photos</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_save">Save</string>
+    <string name="cd_saved">Saved to Pictures</string>
+    <string name="cd_save_failed">Could not save</string>
+    <string name="cd_rotate">Rotate picture</string>
+    <string name="cd_new">New panorama</string>
+    <string name="cd_panorama">Panorama</string>
+    <string name="cd_flat">Flat</string>
+    <string name="cd_failed">Stitching failed. Take photos that overlap more.</string>
+    <string name="cd_edit_photos">Choose other photos</string>
+    <string name="cd_retake_all">Take all photos again</string>
+    <string name="cd_result">Stitched picture</string>
+    <string name="cd_left_out">%1$d of %2$d photos used</string>
+    <string name="cd_keep">Keep the photos</string>
+    <string name="cd_discard">Discard the photos</string>
+    <string name="cd_allow_camera">Allow the camera in settings</string>
+    <string name="cd_photo">Photo %1$d, row %2$d, column %3$d</string>
+    <string name="cd_format">File format</string>
+    <string name="cd_quality">Quality</string>
+    <string name="cd_autocrop">Auto-crop</string>
+
+    <string name="guide_first">Take the first photo. More photos can go sideways, up or down</string>
+    <string name="guide_taken">Photo taken. Move in any direction</string>
+    <string name="guide_keep">Keep moving %1$s</string>
+    <string name="guide_back">Go back %1$s</string>
+    <string name="guide_good">Good overlap. Take the photo</string>
+    <string name="guide_unsure">Overlap cannot be judged</string>
+    <string name="dir_right">right</string>
+    <string name="dir_down">down</string>
+    <string name="dir_left">left</string>
+    <string name="dir_up">up</string>
 </resources>

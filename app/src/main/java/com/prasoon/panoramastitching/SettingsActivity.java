@@ -1,0 +1,61 @@
+package com.prasoon.panoramastitching;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.SeekBar;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+
+public class SettingsActivity extends AppCompatActivity {
+    private static final int LOWEST_QUALITY = 60;
+
+    private Settings settings;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_settings);
+        Ui.edgeToEdge(this, findViewById(R.id.root));
+        settings = new Settings(this);
+
+        findViewById(R.id.back).setOnClickListener(v -> finish());
+        findViewById(R.id.jpg).setOnClickListener(v -> setPng(false));
+        findViewById(R.id.png).setOnClickListener(v -> setPng(true));
+
+        SeekBar quality = findViewById(R.id.quality);
+        quality.setMax(100 - LOWEST_QUALITY);
+        quality.setProgress(settings.quality() - LOWEST_QUALITY);
+        quality.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    settings.setQuality(LOWEST_QUALITY + progress);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar bar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar bar) {
+            }
+        });
+
+        SwitchCompat crop = findViewById(R.id.autocrop);
+        crop.setChecked(settings.autoCrop());
+        crop.setOnCheckedChangeListener((button, checked) -> settings.setAutoCrop(checked));
+        setPng(settings.png());
+    }
+
+    private void setPng(boolean png) {
+        settings.setPng(png);
+        findViewById(R.id.jpg).setSelected(!png);
+        findViewById(R.id.png).setSelected(png);
+        // PNG is lossless, so quality does not apply
+        View row = findViewById(R.id.quality_row);
+        row.setAlpha(png ? 0.35f : 1f);
+        findViewById(R.id.quality).setEnabled(!png);
+    }
+}

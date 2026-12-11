@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/card" android:padding="28dp">
+  <ImageButton
+    android:id="@+id/discard" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
+    android:background="@drawable/round_red" android:contentDescription="@string/cd_discard" android:src="@drawable/ic_trash"
+    app:tint="@color/bg"   />
+  <ImageButton
+    android:id="@+id/keep" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
+    android:background="@drawable/round_green" android:contentDescription="@string/cd_keep" android:src="@drawable/ic_check"
+    app:tint="@color/bg"  android:layout_marginStart="40dp" />
+</LinearLayout>

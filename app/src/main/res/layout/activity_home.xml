@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+<ImageButton
+    android:id="@+id/settings" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_settings" android:src="@drawable/ic_gear"
+    app:tint="@color/ink" android:layout_gravity="top|end" android:layout_margin="20dp" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="76dp" android:paddingBottom="36dp">
+    <ImageView android:layout_width="288dp" android:layout_height="0dp" android:layout_weight="1" android:maxHeight="230dp"
+        android:scaleType="centerInside" android:src="@drawable/home_grid" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="52dp" android:layout_height="52dp"
+    android:src="@drawable/ic_move" android:importantForAccessibility="no" app:tint="@color/accent" android:id="@+id/arrows" android:layout_marginTop="16dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:text="@string/app_name" android:textColor="@color/ink" android:textSize="28sp" android:textStyle="bold" />
+    <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <FrameLayout android:layout_width="152dp" android:layout_height="152dp" android:background="@drawable/round_halo">
+      <ImageButton
+    android:id="@+id/camera" style="@style/Round" android:layout_width="128dp" android:layout_height="128dp"
+    android:background="@drawable/round_accent" android:contentDescription="@string/cd_camera" android:src="@drawable/ic_camera"
+    app:tint="@color/bg" android:layout_gravity="center" android:scaleType="fitCenter" android:padding="36dp" />
+    </FrameLayout>
+    <ImageButton
+    android:id="@+id/gallery" style="@style/Round" android:layout_width="68dp" android:layout_height="68dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_gallery" android:src="@drawable/ic_gallery"
+    app:tint="@color/ink"  android:layout_marginTop="16dp" />
+  </LinearLayout>
+</FrameLayout>

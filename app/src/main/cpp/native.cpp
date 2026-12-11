@@ -22,13 +22,13 @@ std::string text(JNIEnv *env, jstring value) {
     return result;
 }
 
-int stitchPanorama(const std::vector<Mat> &images, Mat &result) {
+int stitchPanorama(const std::vector<Mat> &images, Mat &result, bool crop) {
     Ptr<Stitcher> stitcher = Stitcher::create(Stitcher::PANORAMA);
     // the default of 1.0 silently dropped half of a real handheld set
     stitcher->setPanoConfidenceThresh(0.6);
     Mat pano;
     if (stitcher->stitch(images, pano) != Stitcher::OK) return 0;
-    const Rect inner = largestInnerRect(stitcher->resultMask().getMat(ACCESS_READ));
+    const Rect inner = crop ? largestInnerRect(stitcher->resultMask().getMat(ACCESS_READ)) : Rect();
     result = inner.area() > 0 ? pano(inner).clone() : pano;
     return (int) stitcher->component().size();
 }
@@ -38,7 +38,7 @@ int stitchPanorama(const std::vector<Mat> &images, Mat &result) {
 // Returns the number of photos used, 0 if they could not be joined, -1 on an error
 extern "C" JNIEXPORT jint JNICALL
 Java_com_prasoon_panoramastitching_NativePanorama_stitch(JNIEnv *env, jclass, jobjectArray paths,
-                                                         jstring outputPath, jint mode) {
+                                                         jstring outputPath, jint mode, jboolean crop) {
     try {
         std::vector<Mat> images;
         const jsize count = env->GetArrayLength(paths);
@@ -55,7 +55,7 @@ Java_com_prasoon_panoramastitching_NativePanorama_stitch(JNIEnv *env, jclass, jo
         if (images.size() < 2) return 0;
 
         Mat result;
-        const int used = mode == FLAT ? stitchFlat(images, result) : stitchPanorama(images, result);
+        const int used = mode == FLAT ? stitchFlat(images, result, crop) : stitchPanorama(images, result, crop);
         if (used < 2) return 0;
         return imwrite(text(env, outputPath), result, {IMWRITE_JPEG_QUALITY, 92}) ? used : -1;
     } catch (const std::exception &e) { // includes cv::Exception and std::bad_alloc

@@ -743,7 +743,7 @@ Rect largestInnerRect(const Mat &mask) {
     return {best.x * f, best.y * f, best.width * f, best.height * f};
 }
 
-int stitchFlat(const vector<Mat> &images, Mat &result) {
+int stitchFlat(const vector<Mat> &images, Mat &result, bool crop) {
     vector<View> views(images.size());
     double S = 1;
     for (size_t i = 0; i < images.size(); i++) {
@@ -831,6 +831,7 @@ int stitchFlat(const vector<Mat> &images, Mat &result) {
 
     Mat mosaic, mask;
     composite(views, used, canvas, mosaic, mask);
-    if (!straightenPage(mosaic, mask, result)) result = mosaic(largestInnerRect(mask)).clone();
+    if (!crop) result = mosaic;
+    else if (!straightenPage(mosaic, mask, result)) result = mosaic(largestInnerRect(mask)).clone();
     return (int) used.size();
 }

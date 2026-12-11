@@ -8,10 +8,17 @@ public class NativePanorama {
         System.loadLibrary("MyLibs");
     }
 
+    /** Joins and crops the photos. */
+    public static int stitch(String[] imagePaths, String outputPath, int mode) {
+        return stitch(imagePaths, outputPath, mode, true);
+    }
+
     /**
-     * Joins the photos and writes a JPEG. Blocks for a long time, so call it off the UI thread.
+     * Joins the photos and writes the picture in the format of the output file's extension.
+     * Blocks for a long time, so call it off the UI thread.
      *
      * @return the number of photos used, 0 if they could not be joined, -1 on an error
      */
-    public static native int stitch(String[] imagePaths, String outputPath, int mode);
+    public static native int stitch(String[] imagePaths, String outputPath, int mode,
+                                    boolean crop);
 }

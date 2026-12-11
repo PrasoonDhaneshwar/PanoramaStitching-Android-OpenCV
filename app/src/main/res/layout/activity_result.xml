@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+<FrameLayout android:id="@+id/stitching" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageButton
+    android:id="@+id/cancel" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_cancel_stitch" android:src="@drawable/ic_close"
+    app:tint="@color/ink"  android:layout_margin="20dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+      <FrameLayout android:layout_width="match_parent" android:layout_height="400dp" android:clipChildren="false">
+        <FrameLayout android:id="@+id/tiles" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="center" android:clipChildren="false" android:importantForAccessibility="noHideDescendants" />
+      </FrameLayout>
+      <ProgressBar android:layout_width="84dp" android:layout_height="84dp" android:layout_marginTop="32dp" android:contentDescription="@string/cd_stitching" android:indeterminateTint="@color/accent" />
+    </LinearLayout>
+  </FrameLayout>
+<LinearLayout android:id="@+id/result" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp" android:visibility="gone">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="48dp">
+      <ImageButton
+    android:id="@+id/back" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_back" android:src="@drawable/ic_back"
+    app:tint="@color/ink" android:layout_gravity="start"  />
+      <ImageButton
+    android:id="@+id/rotate" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_rotate" android:src="@drawable/ic_rotate"
+    app:tint="@color/ink" android:layout_gravity="center_horizontal"  />
+      <ImageButton
+    android:id="@+id/fresh" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_new" android:src="@drawable/ic_camera"
+    app:tint="@color/ink" android:layout_gravity="end"  />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginVertical="16dp">
+      <ImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/cd_result" android:scaleType="fitCenter" />
+      <TextView android:id="@+id/left_out" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end"
+          android:background="@drawable/card" android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:textColor="@color/red" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
+      <FrameLayout android:id="@+id/saved_badge" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:background="@drawable/round_green" android:visibility="gone">
+        <ImageView android:layout_width="72dp" android:layout_height="72dp"
+    android:src="@drawable/ic_check" android:importantForAccessibility="no" app:tint="@color/bg" android:layout_gravity="center" />
+      </FrameLayout>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+      <LinearLayout android:id="@+id/card_panorama" android:layout_width="0dp" android:layout_height="128dp" android:layout_weight="1" android:layout_marginEnd="6dp"
+    android:background="@drawable/card" android:contentDescription="@string/cd_panorama" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical" android:padding="10dp">
+  <ImageView android:layout_width="36dp" android:layout_height="36dp"
+    android:src="@drawable/ic_pano" android:importantForAccessibility="no" app:tint="@color/accent"  />
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+    <ImageView android:id="@+id/thumb_panorama" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <ProgressBar android:id="@+id/wait_panorama" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:indeterminateTint="@color/accent" />
+    <ImageView android:layout_width="40dp" android:layout_height="40dp"
+    android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/red" android:id="@+id/fail_panorama" android:layout_gravity="center" android:visibility="gone" />
+  </FrameLayout>
+</LinearLayout>
+      <LinearLayout android:id="@+id/card_flat" android:layout_width="0dp" android:layout_height="128dp" android:layout_weight="1" android:layout_marginStart="6dp"
+    android:background="@drawable/card" android:contentDescription="@string/cd_flat" android:clickable="true" android:focusable="true" android:gravity="center" android:orientation="vertical" android:padding="10dp">
+  <ImageView android:layout_width="36dp" android:layout_height="36dp"
+    android:src="@drawable/ic_flat" android:importantForAccessibility="no" app:tint="@color/accent"  />
+  <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
+    <ImageView android:id="@+id/thumb_flat" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <ProgressBar android:id="@+id/wait_flat" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:indeterminateTint="@color/accent" />
+    <ImageView android:layout_width="40dp" android:layout_height="40dp"
+    android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/red" android:id="@+id/fail_flat" android:layout_gravity="center" android:visibility="gone" />
+  </FrameLayout>
+</LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:gravity="center_vertical">
+      <ImageButton
+    android:id="@+id/share" style="@style/Round" android:layout_width="72dp" android:layout_height="72dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_share" android:src="@drawable/ic_share"
+    app:tint="@color/ink"   />
+      <ImageButton android:id="@+id/save" android:layout_width="0dp" android:layout_height="72dp" android:layout_weight="1" android:layout_marginStart="16dp"
+          android:background="@drawable/pill_accent" android:contentDescription="@string/cd_save" android:src="@drawable/ic_save" app:tint="@color/bg" />
+    </LinearLayout>
+  </LinearLayout>
+<FrameLayout android:id="@+id/failed" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+    <ImageButton
+    android:id="@+id/failed_back" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_back" android:src="@drawable/ic_back"
+    app:tint="@color/ink"  android:layout_margin="20dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:contentDescription="@string/cd_failed">
+      <FrameLayout android:layout_width="320dp" android:layout_height="200dp" android:clipChildren="false">
+        <ImageView android:layout_width="120dp" android:layout_height="170dp" android:rotation="-7" android:layout_gravity="start|center_vertical"
+    android:layout_marginHorizontal="14dp" android:src="@drawable/ic_gallery" android:scaleType="fitCenter" android:padding="24dp" android:background="@drawable/fail_tile" android:importantForAccessibility="no" app:tint="@color/mute" />
+        <ImageView android:layout_width="120dp" android:layout_height="170dp" android:rotation="7" android:layout_gravity="end|center_vertical"
+    android:layout_marginHorizontal="14dp" android:src="@drawable/ic_gallery" android:scaleType="fitCenter" android:padding="24dp" android:background="@drawable/fail_tile" android:importantForAccessibility="no" app:tint="@color/mute" />
+        <FrameLayout android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:background="@drawable/round_red">
+          <ImageView android:layout_width="44dp" android:layout_height="44dp"
+    android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/bg" android:layout_gravity="center" />
+        </FrameLayout>
+      </FrameLayout>
+      <FrameLayout android:layout_width="200dp" android:layout_height="90dp" android:layout_marginTop="48dp" android:importantForAccessibility="noHideDescendants">
+        <View android:layout_width="96dp" android:layout_height="70dp" android:layout_marginStart="30dp" android:layout_marginTop="10dp" android:background="@drawable/outline" />
+        <View android:id="@+id/failed_overlap" android:layout_width="84dp" android:layout_height="70dp" android:layout_marginStart="108dp" android:layout_marginTop="10dp" android:background="@drawable/outline_green" />
+      </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="48dp">
+      <ImageButton
+    android:id="@+id/edit_photos" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_edit_photos" android:src="@drawable/ic_gallery"
+    app:tint="@color/ink"   />
+      <ImageButton
+    android:id="@+id/retake_all" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
+    android:background="@drawable/round_accent" android:contentDescription="@string/cd_retake_all" android:src="@drawable/ic_retake"
+    app:tint="@color/bg"  android:layout_marginStart="40dp" />
+    </LinearLayout>
+  </FrameLayout>
+</FrameLayout>
