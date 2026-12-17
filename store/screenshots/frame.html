@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0}body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#0E1217;font-family:"Segoe UI",Roboto,system-ui,sans-serif;color:#F5F7FA}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 700px at 50% 100%,#1f2a38 0,#0E1217 70%)}
+h1{position:absolute;left:0;right:0;top:96px;margin:0;text-align:center;font-size:84px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+h1 b{color:#FFC53D}
+img{position:absolute;left:190px;top:290px;width:700px;border-radius:48px;box-shadow:0 0 0 6px #2E3844,0 30px 80px rgba(0,0,0,.6)}</style>
+<div class="bg"></div><h1 id="t"></h1><img id="i">
+<script>const q=new URLSearchParams(location.search);document.getElementById('t').innerHTML=q.get('t').replace(/\*(.+?)\*/g,'<b>$1</b>');document.getElementById('i').src='raw/'+q.get('i')+'.png'</script>
