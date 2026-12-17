@@ -100,8 +100,6 @@ public class CameraActivity extends AppCompatActivity {
 
         findViewById(R.id.close).setOnClickListener(v -> close());
         findViewById(R.id.start_over).setOnClickListener(v -> confirmDeleteAll());
-        findViewById(R.id.settings).setOnClickListener(
-                v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.denied_close).setOnClickListener(v -> finish());
         findViewById(R.id.shutter).setOnClickListener(v -> capture());
         findViewById(R.id.undo).setOnClickListener(v -> {
