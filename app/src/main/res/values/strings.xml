@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Super Panorama</string>
     <string name="count" translatable="false">%1$d/%2$d</string>
+    <string name="percent" translatable="false">%1$d%%</string>
     <string name="jpg" translatable="false">JPG</string>
     <string name="png" translatable="false">PNG</string>
 
@@ -75,7 +76,6 @@
     <string name="label_format">Format</string>
     <string name="label_quality">Quality</string>
     <string name="label_crop">Auto-crop</string>
-    <string name="percent" translatable="false">%d%%</string>
     <plurals name="photos">
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>

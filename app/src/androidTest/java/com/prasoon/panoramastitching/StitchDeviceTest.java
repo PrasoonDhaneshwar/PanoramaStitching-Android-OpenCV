@@ -42,8 +42,21 @@ public class StitchDeviceTest {
 
         File output = new File(root, set + (panorama ? "_panorama.jpg" : "_flat.jpg"));
         long start = System.currentTimeMillis();
-        int used = NativePanorama.stitch(paths, output.getPath(),
-                panorama ? NativePanorama.PANORAMA : NativePanorama.FLAT);
+        String detail = InstrumentationRegistry.getArguments().getString("detail");
+        int level = detail == null ? 0 : Integer.parseInt(detail);
+        int used;
+        if (panorama && InstrumentationRegistry.getArguments().getString("staged") != null) {
+            // as the app does it: the careful size to show, then the larger sizes
+            used = NativePanorama.stitch(paths, output.getPath(), NativePanorama.PANORAMA, true, level, 1, 1, 0);
+            Log.i("Panorama", "set " + set + ": first stage " + used + " in "
+                    + (System.currentTimeMillis() - start) / 1000 + " s");
+            File better = new File(root, set + "_panorama_larger.jpg");
+            int larger = NativePanorama.stitch(paths, better.getPath(), NativePanorama.PANORAMA, true, level, 1, 2, used);
+            Log.i("Panorama", "set " + set + ": larger stage " + larger);
+        } else {
+            used = NativePanorama.stitch(paths, output.getPath(),
+                    panorama ? NativePanorama.PANORAMA : NativePanorama.FLAT, true, level);
+        }
         Log.i("Panorama", "set " + set + ": used " + used + " of " + paths.length + " in "
                 + (System.currentTimeMillis() - start) / 1000 + " s");
         // peak memory of this process, to see how close a set comes to what a phone can spare

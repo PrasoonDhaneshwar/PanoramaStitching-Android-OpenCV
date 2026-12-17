@@ -288,10 +288,17 @@ public class CameraActivity extends AppCompatActivity {
                 words = getString(R.string.guide_first);
                 break;
             case TAKEN:
+                color = R.color.accent;
+                circle = R.drawable.round_accent;
                 words = getString(R.string.guide_taken);
                 break;
             case KEEP:
             case BACK:
+                // amber while on the way, red only after going too far
+                if (state == GuideLogic.State.KEEP) {
+                    color = R.color.accent;
+                    circle = R.drawable.round_accent;
+                }
                 icon = R.drawable.ic_chevrons;
                 int[] names = {R.string.dir_right, R.string.dir_down, R.string.dir_left, R.string.dir_up};
                 words = getString(state == GuideLogic.State.KEEP ? R.string.guide_keep : R.string.guide_back,
@@ -347,8 +354,8 @@ public class CameraActivity extends AppCompatActivity {
             liveCol = retakeCell.col;
             liveRow = retakeCell.row;
         } else if (from != null) {
-            liveCol = from.cell.col + clamp(reading.dx / 0.65f);
-            liveRow = from.cell.row + clamp(reading.dy / 0.65f);
+            liveCol = from.cell.col + clamp(reading.dx / (1 - GuideLogic.TARGET_OVERLAP));
+            liveRow = from.cell.row + clamp(reading.dy / (1 - GuideLogic.TARGET_OVERLAP));
         } else if (session.shots.isEmpty()) {
             liveCol = 0;
             liveRow = 0;

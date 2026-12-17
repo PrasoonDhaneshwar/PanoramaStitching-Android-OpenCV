@@ -18,9 +18,12 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <numeric>
 #include <set>
+#include <stdexcept>
 
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "Panorama", __VA_ARGS__)
 
@@ -28,6 +31,45 @@ using namespace cv;
 using std::vector;
 
 namespace {
+
+std::chrono::steady_clock::time_point started;
+double squeeze = 1; // below 1 when a larger picture follows: it makes room for that last, long step
+
+// Moves the bar. Up to 90 the stages are laid out for a result that is blended at once; with a
+// full-size pass after them they are squeezed to the start of the bar and blending gets the rest.
+void say(double percent) {
+    if (squeeze < 1) {
+        if (percent <= 90) percent *= squeeze;
+        else if (percent <= 97) percent = 90 * squeeze + (percent - 90) * (95 - 90 * squeeze) / 7;
+        else percent = 95 + (percent - 97) * 4;
+    }
+    reportProgress(percent);
+}
+const double SIFT_SIDE = 1400; // longest side that features are looked for on
+const int ROUNDS = 2; // passes of bending the photos onto each other
+
+// Marks a point of the work: moves the bar and notes how long it took to get here
+void stage(double percent, const char *name) {
+    say(percent);
+    LOG("flat %5.1f s  %3.0f %%  %s", std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count(),
+        percent, name);
+}
+
+// Counts finished pieces of a parallel loop and spreads them over a part of the bar
+struct Ticker {
+    std::atomic<int> done{0};
+    int total;
+    double from, to;
+    Ticker(int total, double from, double to) : total(std::max(1, total)), from(from), to(to) {}
+    ~Ticker() = default;
+    void tick() { say(from + (to - from) * std::min(1.0, (double) ++done / total)); }
+};
+
+struct Tick {
+    Ticker &t;
+    explicit Tick(Ticker &t) : t(t) {}
+    ~Tick() { t.tick(); }
+};
 
 struct Link {
     int a, b, inliers;
@@ -58,23 +100,31 @@ Matx33d toMatrix(const double *v) {
 
 vector<Link> matchPairs(const vector<View> &views, double S) {
     const int n = (int) views.size();
-    Ptr<SIFT> sift = SIFT::create(5000);
     vector<vector<KeyPoint>> keys(n);
     vector<Mat> descriptors(n);
+    // One photo at a time: SIFT works on a doubled copy, so several at once would run a phone out of memory
+    Ptr<SIFT> sift = SIFT::create(5000);
     for (int i = 0; i < n; i++) {
         Mat gray;
         cvtColor(views[i].src, gray, COLOR_BGR2GRAY);
+        const double k = std::min(1.0, SIFT_SIDE / std::max(gray.cols, gray.rows));
+        if (k < 1) resize(gray, gray, Size(), k, k, INTER_AREA);
         sift->detectAndCompute(gray, noArray(), keys[i], descriptors[i]);
+        for (KeyPoint &key : keys[i]) key.pt *= (float) (1 / k);
+        say(5 + 15.0 * (i + 1) / n);
     }
 
+    stage(20, "features found");
     vector<std::pair<int, int>> pairs;
     for (int a = 0; a < n; a++)
         for (int b = a + 1; b < n; b++)
             if (descriptors[a].rows >= 30 && descriptors[b].rows >= 30) pairs.emplace_back(a, b);
 
     vector<Link> found(pairs.size(), Link{0, 0, 0, Matx33d::eye(), {}, {}});
+    Ticker matching((int) pairs.size(), 20, 36);
     parallel_for_(Range(0, (int) pairs.size()), [&](const Range &range) {
         for (int index = range.start; index < range.end; index++) {
+            const Tick counted(matching);
             const int a = pairs[index].first, b = pairs[index].second;
             FlannBasedMatcher matcher(makePtr<flann::KDTreeIndexParams>(5), makePtr<flann::SearchParams>(64));
             vector<vector<DMatch>> knn;
@@ -469,7 +519,9 @@ void alignMesh(vector<View> &views, const vector<int> &used, const Canvas &canva
         for (int ib = ia + 1; ib < (int) used.size(); ib++)
             if ((views[used[ia]].roi & views[used[ib]].roi).area() >= 40000) pairs.emplace_back(ia, ib);
 
-    for (int round = 0; round < 3; round++) {
+    for (int round = 0; round < ROUNDS; round++) {
+        const double begin = 42 + 15.0 * round;
+        Ticker flowing((int) pairs.size(), begin, begin + 12);
         vector<Mat> gray(used.size());
         for (size_t i = 0; i < used.size(); i++) cvtColor(views[used[i]].img, gray[i], COLOR_BGR2GRAY);
         vector<vector<DataRow>> found(pairs.size());
@@ -477,6 +529,7 @@ void alignMesh(vector<View> &views, const vector<int> &used, const Canvas &canva
             Ptr<DISOpticalFlow> dis = DISOpticalFlow::create(DISOpticalFlow::PRESET_MEDIUM);
             dis->setFinestScale(1);
             for (int index = range.start; index < range.end; index++) {
+                const Tick counted(flowing);
                 const int ia = pairs[index].first, ib = pairs[index].second;
                 const View &a = views[used[ia]], &b = views[used[ib]];
                 const Rect shared = a.roi & b.roi;
@@ -533,14 +586,14 @@ void alignMesh(vector<View> &views, const vector<int> &used, const Canvas &canva
             for (int k = 0; k < N; k++) mesh.d[i][k] += delta[i * N + k];
             warp(views[used[i]], canvas, mesh, mesh.d[i]);
         }
-        LOG("alignment round %d: %zu points", round, data.size());
+        stage(begin + 15, "alignment round done");
     }
 }
 
 // ---- step 5 -------------------------------------------------------------------------------
 
 // Cameras pick exposure and white balance per shot; without this, pieces of a darker shot show as blotches
-void matchExposure(vector<View> &views, const vector<int> &used) {
+cv::Ptr<detail::BlocksChannelsCompensator> matchExposure(vector<View> &views, const vector<int> &used) {
     double largest = 1;
     for (int i : used) largest = std::max(largest, (double) views[i].roi.area());
     const double s = std::min(1.0, std::sqrt(2e5 / largest));
@@ -555,16 +608,113 @@ void matchExposure(vector<View> &views, const vector<int> &used) {
         mask.copyTo(masks[i]);
         corners[i] = Point(cvRound(v.roi.x * s), cvRound(v.roi.y * s));
     }
-    detail::BlocksChannelsCompensator compensator(48, 48);
-    compensator.ExposureCompensator::feed(corners, small, masks);
+    auto compensator = makePtr<detail::BlocksChannelsCompensator>(48, 48);
+    compensator->ExposureCompensator::feed(corners, small, masks);
     for (size_t i = 0; i < used.size(); i++) {
         View &v = views[used[i]];
-        compensator.apply((int) i, v.roi.tl(), v.img, v.mask);
+        compensator->apply((int) i, v.roi.tl(), v.img, v.mask);
     }
+    return compensator;
 }
 
-void composite(vector<View> &views, const vector<int> &used, const Canvas &canvas, Mat &out, Mat &outMask) {
-    matchExposure(views, used);
+// What is left to do once every photo knows which part of the mosaic is its own
+struct Plan {
+    cv::Ptr<detail::BlocksChannelsCompensator> exposure;
+    vector<UMat> seams; // per used photo, at a low resolution
+    vector<Mat> gains;  // per used photo, the smooth brightness correction from evenLight
+};
+
+void applyGain(Mat &image, const Mat &gain) {
+    Mat full;
+    resize(gain, full, image.size(), 0, 0, INTER_LINEAR);
+    multiply(image, full, image, 1, CV_8UC3);
+}
+
+// One gain per photo or per block leaves the light falling off towards the corners, which on a plain
+// wall shows as patches where pieces of different shots meet. So every photo is brought, smoothly,
+// to what all the photos covering a spot agree on, colour by colour, as the camera also picks another
+// white balance for each shot. All of it on a thumbnail of the mosaic.
+vector<Mat> evenLight(const vector<View> &views, const vector<int> &used, const Canvas &canvas) {
+    const double s = std::min(1.0, 240.0 / std::max(canvas.size.width, canvas.size.height));
+    const Size whole(cvRound(canvas.size.width * s) + 2, cvRound(canvas.size.height * s) + 2);
+    vector<Mat> light(used.size()), cover(used.size()), trust(used.size()), gains(used.size());
+    vector<Rect> place(used.size());
+    for (size_t i = 0; i < used.size(); i++) {
+        const View &v = views[used[i]];
+        place[i] = Rect(cvFloor(v.roi.x * s), cvFloor(v.roi.y * s),
+                        std::max(1, cvRound(v.roi.width * s)), std::max(1, cvRound(v.roi.height * s)))
+                   & Rect(Point(), whole);
+        Mat colour, value, inside, weight;
+        v.img.copyTo(colour);
+        colour.setTo(Scalar::all(0), v.mask == 0);
+        colour.convertTo(value, CV_32F);
+        v.mask.convertTo(inside, CV_32F, 1.0 / 255);
+        resize(value, light[i], place[i].size(), 0, 0, INTER_AREA);
+        resize(inside, cover[i], place[i].size(), 0, 0, INTER_AREA);
+        Mat covered;
+        cvtColor(Mat(max(cover[i], 1e-6)), covered, COLOR_GRAY2BGR);
+        divide(light[i], covered, light[i]);
+        max(v.weight, 0.0, weight);
+        weight += 0.05;
+        multiply(weight, weight, weight);
+        weight.setTo(0, v.mask == 0);
+        resize(weight, trust[i], place[i].size(), 0, 0, INTER_AREA);
+        gains[i] = Mat(place[i].size(), CV_32FC3, Scalar::all(1));
+    }
+    const double sigma = std::max(whole.width, whole.height) / 30.0;
+    for (int round = 0; round < 4; round++) {
+        Mat sum = Mat::zeros(whole, CV_32FC3), weights(whole, CV_32F, Scalar(1e-6));
+        for (size_t i = 0; i < used.size(); i++) {
+            Mat three, lit = light[i].mul(gains[i]);
+            cvtColor(trust[i], three, COLOR_GRAY2BGR);
+            lit = lit.mul(three);
+            Mat sumRegion = sum(place[i]), weightRegion = weights(place[i]);
+            sumRegion += lit;
+            weightRegion += trust[i];
+        }
+        Mat three;
+        cvtColor(weights, three, COLOR_GRAY2BGR);
+        divide(sum, three, sum);
+        for (size_t i = 0; i < used.size(); i++) {
+            Mat ratio, known, lit = light[i].mul(gains[i]);
+            max(lit, Scalar::all(1), lit);
+            divide(sum(place[i]), lit, ratio);
+            // Far apart means the photos show different things there, not different light. A wider band
+            // let sky and leaves, seen in different photos, pull a lilac cast into plain skies.
+            Mat overall, knownColour;
+            cvtColor(ratio, overall, COLOR_BGR2GRAY);
+            const Mat usable = (cover[i] > 0.9) & (overall > 0.88) & (overall < 1.14);
+            usable.convertTo(known, CV_32F, 1.0 / 255);
+            cvtColor(known, knownColour, COLOR_GRAY2BGR);
+            multiply(ratio, knownColour, ratio);
+            GaussianBlur(ratio, ratio, Size(), sigma);
+            GaussianBlur(known, known, Size(), sigma);
+            cvtColor(Mat(max(known, 1e-6)), knownColour, COLOR_GRAY2BGR);
+            divide(ratio, knownColour, ratio);
+            ratio.setTo(Scalar::all(1), known < 1e-3);
+            gains[i] = gains[i].mul(ratio);
+            max(gains[i], Scalar::all(0.65), gains[i]);
+            min(gains[i], Scalar::all(1.5), gains[i]);
+            // A white balance differs by little. Anything more comes from the photos showing different
+            // things in a spot, and would tint leaves and floors.
+            Mat mean, grey, low, high;
+            transform(gains[i], mean, Matx13f(1.f / 3, 1.f / 3, 1.f / 3));
+            cvtColor(mean, grey, COLOR_GRAY2BGR);
+            multiply(grey, Scalar::all(0.91), low);
+            multiply(grey, Scalar::all(1.09), high);
+            max(gains[i], low, gains[i]);
+            min(gains[i], high, gains[i]);
+        }
+    }
+    return gains;
+}
+
+Plan plan(vector<View> &views, const vector<int> &used, const Canvas &canvas) {
+    stage(72, "composite starts");
+    Plan result;
+    result.exposure = matchExposure(views, used);
+    result.gains = evenLight(views, used, canvas);
+    stage(75, "exposure matched");
     vector<Mat> sharp(used.size()), tone(used.size());
     Mat top(canvas.size, CV_32F, Scalar(1e-6));
     // what most photos, trusted by how central the spot is in them, say its brightness is
@@ -601,7 +751,9 @@ void composite(vector<View> &views, const vector<int> &used, const Canvas &canva
         Mat sumRegion = toneSum(v.roi), weightRegion = toneWeight(v.roi);
         sumRegion += value;
         weightRegion += trust;
+        say(75 + 6.0 * (i + 1) / used.size());
     }
+    stage(81, "sharpness and tone measured");
     divide(toneSum, toneWeight, toneSum);
     toneWeight.release();
     Mat best(canvas.size, CV_32F, Scalar(-1)), owner(canvas.size, CV_8U, Scalar(255));
@@ -629,7 +781,9 @@ void composite(vector<View> &views, const vector<int> &used, const Canvas &canva
         score.copyTo(region, better);
         owner(v.roi).setTo((int) i, better);
         sharp[i].release();
+        say(81 + 3.0 * (i + 1) / used.size());
     }
+    stage(84, "owners chosen");
     best.release();
     top.release();
 
@@ -637,7 +791,9 @@ void composite(vector<View> &views, const vector<int> &used, const Canvas &canva
     double largest = 1;
     for (int i : used) largest = std::max(largest, (double) views[i].roi.area());
     const double s = std::min(1.0, std::sqrt(2e5 / largest));
-    const int margin = std::max(3, cvRound(canvas.scale / 35)) | 1;
+    // How far a seam may stray into what another photo owns. With room to spare it can go round a near
+    // thing, such as a railing, instead of cutting it where the photos disagree about where it is.
+    const int margin = std::max(3, cvRound(canvas.scale / 8)) | 1;
     vector<UMat> small(used.size()), seamMasks(used.size());
     vector<Point> corners(used.size());
     for (size_t i = 0; i < used.size(); i++) {
@@ -655,22 +811,81 @@ void composite(vector<View> &views, const vector<int> &used, const Canvas &canva
     }
     detail::GraphCutSeamFinder finder(detail::GraphCutSeamFinderBase::COST_COLOR_GRAD);
     finder.find(small, corners, seamMasks);
+    stage(90, "seams found");
+    result.seams = seamMasks;
+    return result;
+}
 
+void finish(detail::MultiBandBlender &blender, Mat &out, Mat &outMask) {
+    stage(97, "blending");
+    Mat blended;
+    blender.blend(blended, outMask);
+    blended.convertTo(out, CV_8U);
+    out.setTo(Scalar::all(0), outMask == 0);
+}
+
+// The mosaic from the photos as they were worked on
+void blendLow(const vector<View> &views, const vector<int> &used, const Canvas &canvas, const Plan &plan,
+              Mat &out, Mat &outMask) {
     detail::MultiBandBlender blender(false, 4);
     blender.prepare(Rect(Point(), canvas.size));
     for (size_t i = 0; i < used.size(); i++) {
         const View &v = views[used[i]];
         Mat mask, image16;
-        dilate(seamMasks[i], mask, Mat());
+        dilate(plan.seams[i], mask, Mat());
+        resize(mask, mask, v.roi.size(), 0, 0, INTER_LINEAR);
+        mask &= v.mask;
+        // only now, so that which photo owns what is decided on the photos as they are
+        Mat lit = v.img.clone();
+        applyGain(lit, plan.gains[i]);
+        lit.convertTo(image16, CV_16S);
+        blender.feed(image16, mask, v.roi.tl());
+        say(90 + 7.0 * (i + 1) / used.size());
+    }
+    finish(blender, out, outMask);
+}
+
+// The same mosaic, f times larger in each direction, from the photos as the camera took them.
+// They are warped and blended one at a time, so the photos themselves never all sit in memory.
+void blendFull(const vector<View> &views, const vector<int> &used, const Canvas &canvas, const Mesh &mesh,
+               const Plan &plan, const std::function<Mat(int)> &load, double f, Mat &out, Mat &outMask) {
+    Canvas big = canvas;
+    big.scale *= f;
+    big.size = Size((int) std::ceil(canvas.size.width * f), (int) std::ceil(canvas.size.height * f));
+    Mesh bigMesh = mesh;
+    bigMesh.cell *= f;
+    for (auto &grid : bigMesh.d)
+        for (Point2d &p : grid) p *= f;
+
+    detail::MultiBandBlender blender(false, 4);
+    blender.prepare(Rect(Point(), big.size));
+    for (size_t i = 0; i < used.size(); i++) {
+        const View &small = views[used[i]];
+        View v;
+        v.src = load(used[i]);
+        if (v.src.empty()) throw std::runtime_error("photo could not be read again");
+        v.centre = Point2d(v.src.cols / 2.0, v.src.rows / 2.0);
+        v.H = small.H;
+        v.roi = Rect(Point(cvRound(small.roi.x * f), cvRound(small.roi.y * f)),
+                     Point(cvRound((small.roi.x + small.roi.width) * f), cvRound((small.roi.y + small.roi.height) * f)))
+                & Rect(Point(), big.size);
+        Canvas own = big;
+        own.S = canvas.S * v.src.cols / (double) small.src.cols;
+        warp(v, own, bigMesh, bigMesh.d[i]);
+        v.src.release();
+        v.weight.release();
+        plan.exposure->apply((int) i, v.roi.tl(), v.img, v.mask);
+        applyGain(v.img, plan.gains[i]);
+        Mat mask, image16;
+        dilate(plan.seams[i], mask, Mat());
         resize(mask, mask, v.roi.size(), 0, 0, INTER_LINEAR);
         mask &= v.mask;
         v.img.convertTo(image16, CV_16S);
+        v.img.release();
         blender.feed(image16, mask, v.roi.tl());
+        say(90 + 7.0 * (i + 1) / used.size());
     }
-    Mat blended;
-    blender.blend(blended, outMask);
-    blended.convertTo(out, CV_8U);
-    out.setTo(Scalar::all(0), outMask == 0);
+    finish(blender, out, outMask);
 }
 
 // ---- step 6 -------------------------------------------------------------------------------
@@ -698,6 +913,12 @@ bool straightenPage(const Mat &image, const Mat &valid, Mat &page) {
     // Only treat it as a page if the sheet fills most of the picture and really is four-sided
     if (contourArea(quad) < 0.55 * countNonZero(valid) * k * k) return false;
     if (contourArea(*largest) < 0.9 * contourArea(quad)) return false;
+    // A page lies wholly inside the photos. A pale wall or sky can pass for one, and straightening it
+    // would stretch the empty corners of the mosaic into the picture.
+    Mat inQuad = Mat::zeros(small.size(), CV_8U), inside;
+    fillConvexPoly(inQuad, quad, Scalar(255));
+    resize(valid, inside, small.size(), 0, 0, INTER_NEAREST);
+    if (countNonZero(inQuad & (inside == 0)) > 0.005 * countNonZero(inQuad)) return false;
 
     vector<Point2f> corners;
     Point2f centre;
@@ -743,7 +964,11 @@ Rect largestInnerRect(const Mat &mask) {
     return {best.x * f, best.y * f, best.width * f, best.height * f};
 }
 
-int stitchFlat(const vector<Mat> &images, Mat &result, bool crop) {
+int stitchFlat(const vector<Mat> &images, Mat &result, bool crop, const std::function<Mat(int)> &fullSize,
+               double maxPixels) {
+    started = std::chrono::steady_clock::now();
+    squeeze = fullSize && maxPixels > 0 ? 0.72 : 1;
+    stage(4, "photos loaded");
     vector<View> views(images.size());
     double S = 1;
     for (size_t i = 0; i < images.size(); i++) {
@@ -754,6 +979,7 @@ int stitchFlat(const vector<Mat> &images, Mat &result, bool crop) {
 
     const vector<Link> all = matchPairs(views, S);
     const vector<int> used = largestGroup((int) views.size(), all);
+    stage(36, "photos matched");
     LOG("flat: %zu of %zu photos connected", used.size(), views.size());
     if (used.size() < 2 || used.size() > 250) return 0;
     const std::set<int> member(used.begin(), used.end());
@@ -788,6 +1014,7 @@ int stitchFlat(const vector<Mat> &images, Mat &result, bool crop) {
     Canvas canvas;
     canvas.S = S;
     canvas.k1 = adjust(views, links, others, ref, S);
+    stage(37, "positions adjusted");
     rectify(views, used, S);
 
     // canvas bounds, limited so that a phone can hold all warped photos in memory
@@ -826,11 +1053,31 @@ int stitchFlat(const vector<Mat> &images, Mat &result, bool crop) {
         v.roi = Rect(Point((int) a.x - pad, (int) a.y - pad), Point((int) b.x + pad, (int) b.y + pad))
                 & Rect(Point(), canvas.size);
         warp(v, canvas, mesh, mesh.d[j]);
+        say(37 + 5.0 * (j + 1) / used.size());
     }
+    stage(42, "photos warped");
     alignMesh(views, used, canvas, mesh);
 
+    const Plan blendPlan = plan(views, used, canvas);
     Mat mosaic, mask;
-    composite(views, used, canvas, mosaic, mask);
+    bool full = false;
+    if (fullSize && maxPixels > 0) {
+        // as large as the camera's photos allow, but within what the phone can spare
+        const Mat first = fullSize(used[0]);
+        const double camera = first.empty() ? 1 : first.cols / (double) views[used[0]].src.cols;
+        const double f = std::min(S * camera / canvas.scale, std::sqrt(maxPixels / canvas.size.area()));
+        LOG("flat: full size x%.2f", f);
+        if (f >= 1.15) {
+            try {
+                blendFull(views, used, canvas, mesh, blendPlan, fullSize, f, mosaic, mask);
+                full = true;
+            } catch (const std::exception &e) { // too little memory, or a photo that cannot be read again
+                LOG("flat: full size failed (%s), keeping the smaller picture", e.what());
+            }
+        }
+    }
+    if (!full) blendLow(views, used, canvas, blendPlan, mosaic, mask);
+    stage(98, "blended");
     if (!crop) result = mosaic;
     else if (!straightenPage(mosaic, mask, result)) result = mosaic(largestInnerRect(mask)).clone();
     return (int) used.size();
