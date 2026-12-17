@@ -5,13 +5,13 @@
   <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
   <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" >
     <ImageButton android:id="@+id/discard" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
-        android:background="@drawable/round_red" android:contentDescription="@string/label_discard" android:src="@drawable/ic_trash" app:tint="@color/bg" />
+        android:background="@drawable/round_red" android:contentDescription="@string/label_discard" android:src="@drawable/ic_trash" app:tint="@color/on_color" />
     <TextView android:id="@+id/discard_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
         android:text="@string/label_discard" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold" />
   </LinearLayout>
   <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:layout_marginStart="40dp">
     <ImageButton android:id="@+id/keep" style="@style/Round" android:layout_width="80dp" android:layout_height="80dp"
-        android:background="@drawable/round_green" android:contentDescription="@string/label_keep" android:src="@drawable/ic_check" app:tint="@color/bg" />
+        android:background="@drawable/round_green" android:contentDescription="@string/label_keep" android:src="@drawable/ic_check" app:tint="@color/on_color" />
     <TextView android:id="@+id/keep_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
         android:text="@string/label_keep" android:textColor="@color/ink" android:textSize="16sp" android:textStyle="bold" />
   </LinearLayout>

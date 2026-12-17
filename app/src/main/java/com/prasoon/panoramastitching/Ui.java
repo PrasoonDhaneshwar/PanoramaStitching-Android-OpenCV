@@ -21,6 +21,13 @@ final class Ui {
     /** Keeps the screen's content clear of the system bars. */
     static void edgeToEdge(Activity activity, View root) {
         WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), false);
+        boolean dark = (activity.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        androidx.core.view.WindowInsetsControllerCompat icons =
+                WindowCompat.getInsetsController(activity.getWindow(), root);
+        icons.setAppearanceLightStatusBars(!dark);
+        icons.setAppearanceLightNavigationBars(!dark);
         ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());

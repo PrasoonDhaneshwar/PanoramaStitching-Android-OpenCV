@@ -33,7 +33,7 @@
           android:background="@drawable/card" android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:textColor="@color/red" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
       <FrameLayout android:id="@+id/saved_badge" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:background="@drawable/round_green" android:visibility="gone">
         <ImageView android:layout_width="72dp" android:layout_height="72dp"
-    android:src="@drawable/ic_check" android:importantForAccessibility="no" app:tint="@color/bg" android:layout_gravity="center" />
+    android:src="@drawable/ic_check" android:importantForAccessibility="no" app:tint="@color/on_color" android:layout_gravity="center" />
       </FrameLayout>
     </FrameLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
@@ -68,7 +68,7 @@
       <TextView android:id="@+id/share" style="@style/Pill" android:layout_height="72dp" android:paddingHorizontal="24dp"
           android:drawableStart="@drawable/ic_share" android:contentDescription="@string/cd_share" android:text="@string/label_share" />
       <TextView android:id="@+id/save" style="@style/Pill" android:layout_width="0dp" android:layout_height="72dp" android:layout_weight="1" android:layout_marginStart="16dp"
-          android:background="@drawable/pill_accent" android:textColor="@color/bg" android:drawableTint="@color/bg" android:textSize="19sp"
+          android:background="@drawable/pill_accent" android:textColor="@color/on_color" android:drawableTint="@color/on_color" android:textSize="19sp"
           android:drawableStart="@drawable/ic_save" android:contentDescription="@string/cd_save" android:text="@string/label_save" />
     </LinearLayout>
   </LinearLayout>
@@ -85,7 +85,7 @@
     android:layout_marginHorizontal="14dp" android:src="@drawable/ic_gallery" android:scaleType="fitCenter" android:padding="24dp" android:background="@drawable/fail_tile" android:importantForAccessibility="no" app:tint="@color/mute" />
         <FrameLayout android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:background="@drawable/round_red">
           <ImageView android:layout_width="44dp" android:layout_height="44dp"
-    android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/bg" android:layout_gravity="center" />
+    android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/on_color" android:layout_gravity="center" />
         </FrameLayout>
       </FrameLayout>
       <FrameLayout android:layout_width="200dp" android:layout_height="90dp" android:layout_marginTop="48dp" android:importantForAccessibility="noHideDescendants">
@@ -101,7 +101,7 @@
       <TextView android:id="@+id/edit_photos" style="@style/Pill" android:textSize="16sp"
           android:drawableStart="@drawable/ic_gallery" android:contentDescription="@string/cd_edit_photos" android:text="@string/label_other_photos" />
       <TextView android:id="@+id/retake_all" style="@style/Pill" android:layout_marginStart="12dp" android:textSize="16sp"
-          android:background="@drawable/pill_accent" android:textColor="@color/bg" android:drawableTint="@color/bg"
+          android:background="@drawable/pill_accent" android:textColor="@color/on_color" android:drawableTint="@color/on_color"
           android:drawableStart="@drawable/ic_retake" android:contentDescription="@string/cd_retake_all" android:text="@string/label_retake" />
     </LinearLayout>
   </FrameLayout>

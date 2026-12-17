@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0E1217</color>
-    <color name="surface">#1B222B</color>
-    <color name="line">#2E3844</color>
-    <color name="ink">#F5F7FA</color>
-    <color name="mute">#9AA6B4</color>
-    <color name="accent">#FFC53D</color>
-    <color name="red">#FF5A52</color>
-    <color name="green">#4ADE80</color>
-    <color name="unsure">#C5CCD6</color>
+    <!-- light; values-night has the dark set. The camera screen always uses the dark one. -->
+    <color name="bg">#F4F6F9</color>
+    <color name="surface">#E6EAF0</color>
+    <color name="line">#D2D9E2</color>
+    <color name="ink">#0E1217</color>
+    <color name="mute">#5B6877</color>
+    <color name="accent">#EDAA00</color>
+    <color name="red">#E5453D</color>
+    <color name="green">#1FAE5A</color>
+    <color name="unsure">#6E7A89</color>
     <color name="scrim">#A60E1217</color>
     <color name="panel">#D60E1217</color>
+    <!-- dark, for icons and text on the coloured buttons in both modes -->
+    <color name="on_color">#0E1217</color>
 </resources>

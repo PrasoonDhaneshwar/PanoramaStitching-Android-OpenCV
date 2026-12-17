@@ -6,5 +6,5 @@
     <path android:pathData="M0,170C60,144 110,184 170,170S250,156 288,168V220a10,10 0 0 1 -10,10H10a10,10 0 0 1 -10,-10z" android:fillColor="#4E8A5B" />
     <path android:pathData="M60,160h28v26h-28zM196,166h24v22h-24z" android:fillColor="#E9D8C4" />
     <path android:pathData="M55,161l19,-15l19,15zM192,167l16,-13l16,13z" android:fillColor="#B4533C" />
-    <path android:pathData="M92,0h6v230h-6zM190,0h6v230h-6zM0,112h288v6H0z" android:fillColor="#0E1217" />
+    <path android:pathData="M92,0h6v230h-6zM190,0h6v230h-6zM0,112h288v6H0z" android:fillColor="@color/bg" />
 </vector>

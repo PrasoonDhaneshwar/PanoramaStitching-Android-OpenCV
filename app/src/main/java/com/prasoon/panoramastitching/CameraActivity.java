@@ -25,6 +25,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageCapture;
@@ -80,6 +81,8 @@ public class CameraActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // the camera is always dark, whatever the theme
+        getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_camera);
         Ui.edgeToEdge(this, findViewById(R.id.root));
@@ -259,7 +262,7 @@ public class CameraActivity extends AppCompatActivity {
         ImageButton stitch = findViewById(R.id.stitch);
         stitch.setEnabled(count >= 2);
         stitch.setBackgroundResource(count >= 2 ? R.drawable.round_accent : R.drawable.round_surface);
-        stitch.setImageTintList(getColorStateList(count >= 2 ? R.color.bg : R.color.mute));
+        stitch.setImageTintList(getColorStateList(count >= 2 ? R.color.on_color : R.color.mute));
         stitch.setAlpha(count >= 2 ? 1f : 0.6f);
     }
 
@@ -275,7 +278,7 @@ public class CameraActivity extends AppCompatActivity {
         int color = R.color.red;
         int icon = R.drawable.ic_move;
         int circle = R.drawable.round_red;
-        int tint = R.color.bg;
+        int tint = R.color.on_color;
         String words;
         switch (state) {
             case FIRST:
@@ -307,8 +310,6 @@ public class CameraActivity extends AppCompatActivity {
                 words = getString(R.string.guide_unsure);
                 break;
         }
-
-        ((TextView) findViewById(R.id.caption)).setText(words);
 
         // the badge only changes with the state, so that its animation runs smoothly
         String next = state + "/" + direction;

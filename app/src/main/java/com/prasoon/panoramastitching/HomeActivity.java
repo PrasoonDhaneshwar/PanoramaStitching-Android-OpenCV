@@ -48,7 +48,7 @@ public class HomeActivity extends AppCompatActivity {
         List<Session.Shot> shots = session.shots;
         boolean any = !shots.isEmpty();
         findViewById(R.id.resume).setVisibility(any ? View.VISIBLE : View.GONE);
-        ((TextView) findViewById(R.id.camera_label)).setText(any ? R.string.continue_photos : R.string.take_photos);
+        findViewById(R.id.camera_label).setVisibility(any ? View.VISIBLE : View.GONE);
         if (!any) {
             return;
         }

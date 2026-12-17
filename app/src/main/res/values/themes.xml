@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SuperPanorama" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="Theme.SuperPanorama" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorPrimaryVariant">@color/accent</item>
-        <item name="colorOnPrimary">@color/bg</item>
+        <item name="colorOnPrimary">@color/on_color</item>
         <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/bg</item>
+        <item name="colorOnSecondary">@color/on_color</item>
         <item name="colorSurface">@color/surface</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>

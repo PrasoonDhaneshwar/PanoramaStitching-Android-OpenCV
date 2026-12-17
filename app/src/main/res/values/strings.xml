@@ -84,4 +84,12 @@
         <item quantity="one">Stitching %d photo</item>
         <item quantity="other">Stitching %d photos</item>
     </plurals>
+    <string name="label_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="hint_theme">Light, dark, or the same as your phone</string>
+    <string name="hint_format">JPG makes smaller files. PNG keeps every detail.</string>
+    <string name="hint_quality">Higher looks better but makes bigger files. Only for JPG.</string>
+    <string name="hint_crop">Trims the uneven edges of the stitched picture</string>
 </resources>

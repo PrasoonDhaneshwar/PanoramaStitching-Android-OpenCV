@@ -6,6 +6,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
 
 public class SettingsActivity extends AppCompatActivity {
@@ -21,6 +22,18 @@ public class SettingsActivity extends AppCompatActivity {
         settings = new Settings(this);
 
         findViewById(R.id.back).setOnClickListener(v -> finish());
+        int[] themes = {R.id.theme_system, R.id.theme_light, R.id.theme_dark};
+        for (int i = 0; i < themes.length; i++) {
+            final int theme = i;
+            findViewById(themes[i]).setSelected(settings.theme() == i);
+            findViewById(themes[i]).setOnClickListener(v -> {
+                if (settings.theme() != theme) {
+                    settings.setTheme(theme);
+                    // recreates the screen in the new look
+                    AppCompatDelegate.setDefaultNightMode(Settings.nightMode(theme));
+                }
+            });
+        }
         findViewById(R.id.jpg).setOnClickListener(v -> setPng(false));
         findViewById(R.id.png).setOnClickListener(v -> setPng(true));
 

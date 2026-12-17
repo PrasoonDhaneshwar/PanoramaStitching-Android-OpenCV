@@ -24,15 +24,15 @@
       <ImageButton
     android:id="@+id/camera" style="@style/Round" android:layout_width="128dp" android:layout_height="128dp"
     android:background="@drawable/round_accent" android:contentDescription="@string/cd_camera" android:src="@drawable/ic_camera"
-    app:tint="@color/bg" android:layout_gravity="center" android:scaleType="fitCenter" android:padding="36dp" />
+    app:tint="@color/on_color" android:layout_gravity="center" android:scaleType="fitCenter" android:padding="36dp" />
     </FrameLayout>
     <TextView android:id="@+id/camera_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-        android:text="@string/take_photos" android:textColor="@color/ink" android:textSize="18sp" android:textStyle="bold" />
+        android:text="@string/continue_photos" android:textColor="@color/ink" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
     <ImageButton
     android:id="@+id/gallery" style="@style/Round" android:layout_width="64dp" android:layout_height="64dp"
     android:background="@drawable/round_surface" android:contentDescription="@string/cd_gallery" android:src="@drawable/ic_gallery"
     app:tint="@color/ink"  android:layout_marginTop="14dp" />
     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-        android:text="@string/from_gallery" android:textColor="@color/mute" android:textSize="14sp" />
+        android:text="@string/label_gallery" android:textColor="@color/mute" android:textSize="14sp" />
   </LinearLayout>
 </FrameLayout>

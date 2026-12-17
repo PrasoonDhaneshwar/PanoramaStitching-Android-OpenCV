@@ -3,6 +3,8 @@ package com.prasoon.panoramastitching;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 /** What the settings screen stores. */
 final class Settings {
     private final SharedPreferences preferences;
@@ -25,6 +27,20 @@ final class Settings {
 
     void setQuality(int quality) {
         preferences.edit().putInt("quality", quality).apply();
+    }
+
+    /** 0 follows the system, 1 light, 2 dark. */
+    int theme() {
+        return preferences.getInt("theme", 0);
+    }
+
+    void setTheme(int theme) {
+        preferences.edit().putInt("theme", theme).apply();
+    }
+
+    static int nightMode(int theme) {
+        return theme == 1 ? AppCompatDelegate.MODE_NIGHT_NO
+                : theme == 2 ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     }
 
     boolean autoCrop() {
