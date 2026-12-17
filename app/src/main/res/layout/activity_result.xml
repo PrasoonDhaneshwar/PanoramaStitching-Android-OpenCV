@@ -9,7 +9,10 @@
       <FrameLayout android:layout_width="match_parent" android:layout_height="400dp" android:clipChildren="false">
         <FrameLayout android:id="@+id/tiles" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="center" android:clipChildren="false" android:importantForAccessibility="noHideDescendants" />
       </FrameLayout>
-      <ProgressBar android:layout_width="84dp" android:layout_height="84dp" android:layout_marginTop="32dp" android:contentDescription="@string/cd_stitching" android:indeterminateTint="@color/accent" />
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:gravity="center_horizontal" android:orientation="vertical" android:contentDescription="@string/cd_stitching">
+        <TextView android:id="@+id/progress_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%" android:textColor="@color/accent" android:textSize="40sp" android:textStyle="bold" android:importantForAccessibility="no" />
+        <ProgressBar android:id="@+id/progress_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="240dp" android:layout_height="10dp" android:layout_marginTop="12dp" android:max="100" android:progressDrawable="@drawable/progress_bar" />
+      </LinearLayout>
     </LinearLayout>
   </FrameLayout>
 <LinearLayout android:id="@+id/result" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="20dp" android:visibility="gone">
@@ -28,7 +31,7 @@
     app:tint="@color/ink" android:layout_gravity="end"  />
     </FrameLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginVertical="16dp">
-      <ImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/cd_result" android:scaleType="fitCenter" />
+      <com.prasoon.panoramastitching.ZoomImageView android:id="@+id/picture" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/cd_result" />
       <TextView android:id="@+id/left_out" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end"
           android:background="@drawable/card" android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:textColor="@color/red" android:textSize="18sp" android:textStyle="bold" android:visibility="gone" />
       <FrameLayout android:id="@+id/saved_badge" android:layout_width="120dp" android:layout_height="120dp" android:layout_gravity="center" android:background="@drawable/round_green" android:visibility="gone">
@@ -43,7 +46,10 @@
     android:src="@drawable/ic_pano" android:importantForAccessibility="no" app:tint="@color/accent"  />
   <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
     <ImageView android:id="@+id/thumb_panorama" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-    <ProgressBar android:id="@+id/wait_panorama" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:indeterminateTint="@color/accent" />
+    <LinearLayout android:id="@+id/wait_panorama" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
+      <TextView android:id="@+id/pct_panorama" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%" android:textColor="@color/accent" android:textSize="20sp" android:textStyle="bold" android:importantForAccessibility="no" />
+      <ProgressBar android:id="@+id/bar_panorama" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginHorizontal="6dp" android:layout_marginTop="6dp" android:max="100" android:progressDrawable="@drawable/progress_bar" />
+    </LinearLayout>
     <ImageView android:layout_width="40dp" android:layout_height="40dp"
     android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/red" android:id="@+id/fail_panorama" android:layout_gravity="center" android:visibility="gone" />
   </FrameLayout>
@@ -54,7 +60,10 @@
     android:src="@drawable/ic_flat" android:importantForAccessibility="no" app:tint="@color/accent"  />
   <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp">
     <ImageView android:id="@+id/thumb_flat" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-    <ProgressBar android:id="@+id/wait_flat" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center" android:indeterminateTint="@color/accent" />
+    <LinearLayout android:id="@+id/wait_flat" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_horizontal" android:orientation="vertical">
+      <TextView android:id="@+id/pct_flat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%" android:textColor="@color/accent" android:textSize="20sp" android:textStyle="bold" android:importantForAccessibility="no" />
+      <ProgressBar android:id="@+id/bar_flat" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginHorizontal="6dp" android:layout_marginTop="6dp" android:max="100" android:progressDrawable="@drawable/progress_bar" />
+    </LinearLayout>
     <ImageView android:layout_width="40dp" android:layout_height="40dp"
     android:src="@drawable/ic_close" android:importantForAccessibility="no" app:tint="@color/red" android:id="@+id/fail_flat" android:layout_gravity="center" android:visibility="gone" />
   </FrameLayout>

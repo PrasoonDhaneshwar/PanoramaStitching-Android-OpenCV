@@ -10,11 +10,14 @@ import android.graphics.Matrix;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -24,6 +27,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import androidx.core.util.Consumer;
@@ -48,6 +52,16 @@ public class ResultActivity extends AppCompatActivity {
     private Session session;
     private Settings settings;
     private StitchJob job;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable moveBars = new Runnable() {
+        @Override
+        public void run() {
+            showProgress();
+            if (job != null && !job.finished()) {
+                handler.postDelayed(this, 200);
+            }
+        }
+    };
     private int selected = -1;
     private boolean chosenByUser;
     private int degrees;
@@ -117,11 +131,54 @@ public class ResultActivity extends AppCompatActivity {
         animateTiles();
         job = new StitchJob(this, session.paths(), settings.autoCrop());
         job.listen(this::stitched);
+        Arrays.fill(shown, 0);
+        waitingOn = -1;
         render();
+        handler.removeCallbacks(moveBars);
+        handler.post(moveBars);
+    }
+
+    // What the bars show: the wait screen, Panorama, Flat
+    private final float[] shown = new float[3];
+    private int waitingOn = -1; // the mode the wait screen's bar is following
+    private float waitingFrom; // and where that bar stood when it began to
+
+    /**
+     * Moves a bar towards the real figure, and creeps on a little while a long step reports nothing,
+     * so that it never stands still for long or goes back.
+     */
+    private int advance(int bar, float real, boolean working) {
+        float next = Math.max(shown[bar], real);
+        if (working) {
+            next += Math.max(0, Math.min(real + 30, 99) - next) * 0.015f;
+        }
+        shown[bar] = next;
+        return (int) next;
+    }
+
+    private void showProgress() {
+        // Panorama comes first. If it fails, the wait screen's bar carries on from there with Flat.
+        int working = job.waitingFor();
+        if (working != waitingOn) {
+            waitingOn = working;
+            waitingFrom = shown[0];
+        }
+        float overall = waitingFrom + (100 - waitingFrom) * job.percent(working) / 100;
+        int waiting = advance(0, overall, !job.finished());
+        ((TextView) findViewById(R.id.progress_text)).setText(getString(R.string.percent, waiting));
+        ((ProgressBar) findViewById(R.id.progress_bar)).setProgress(waiting);
+        int[] texts = {R.id.pct_panorama, R.id.pct_flat};
+        int[] bars = {R.id.bar_panorama, R.id.bar_flat};
+        for (int mode : StitchJob.MODES) {
+            int percent = advance(mode + 1, job.percent(mode), job.isRunning(mode));
+            ((TextView) findViewById(texts[mode])).setText(getString(R.string.percent, percent));
+            ((ProgressBar) findViewById(bars[mode])).setProgress(percent);
+        }
     }
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacks(moveBars);
         if (job != null) {
             job.cancel();
         }
@@ -136,22 +193,29 @@ public class ResultActivity extends AppCompatActivity {
     }
 
     private void stitched() {
+        if (job.replaced) {
+            // the larger Panorama takes the place of the first one
+            job.replaced = false;
+            previews[NativePanorama.PANORAMA] = decodeSmall(job.result[NativePanorama.PANORAMA],
+                    job.detail > 0 ? 3200 : 2000);
+            if (selected == NativePanorama.PANORAMA) {
+                saved = false;
+            }
+        }
         for (int mode : StitchJob.MODES) {
             if (job.result[mode] != null && previews[mode] == null) {
-                previews[mode] = decodeSmall(job.result[mode], 1600);
+                previews[mode] = decodeSmall(job.result[mode], job.detail > 0 ? 3200 : 2000);
             }
         }
-        // Panorama is the first choice; Flat takes over when it fits more of the photos
+        // The first picture stays on screen unless the other one fits more of the photos
         if (!chosenByUser) {
-            int panorama = previews[NativePanorama.PANORAMA] == null ? 0 : job.used[NativePanorama.PANORAMA];
-            int flat = previews[NativePanorama.FLAT] == null ? 0 : job.used[NativePanorama.FLAT];
-            if (flat > panorama) {
-                select(NativePanorama.FLAT);
-            } else if (panorama > 0) {
-                select(NativePanorama.PANORAMA);
+            for (int mode : StitchJob.MODES) {
+                if (previews[mode] != null && (selected < 0 || job.used[mode] > job.used[selected])) {
+                    select(mode);
+                }
             }
         }
-        if (job.done[0] && job.done[1]) {
+        if (job.finished()) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         render();

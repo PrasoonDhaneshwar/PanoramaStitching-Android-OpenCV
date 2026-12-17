@@ -15,7 +15,7 @@ import java.util.List;
 
 /** Drawn over the camera preview: the faded edges of neighbouring photos and the coloured border. */
 public class GuideOverlayView extends View {
-    private static final float STRIP = 0.28f;   // how much of a neighbour is shown
+    private static final float STRIP = GuideLogic.TARGET_OVERLAP; // how much of a neighbour is shown
     private static final int GHOST_ALPHA = 90;  // clearly see-through
 
     static final class Ghost {

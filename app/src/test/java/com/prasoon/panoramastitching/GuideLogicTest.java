@@ -27,8 +27,10 @@ public class GuideLogicTest {
     @Test
     public void statesAlongASweepToTheRight() {
         assertEquals(State.TAKEN, at(0.05f, 0).state);
-        assertEquals(State.KEEP, at(0.3f, 0).state);
-        assertEquals(Direction.RIGHT, at(0.3f, 0).direction);
+        assertEquals(State.KEEP, at(0.15f, 0).state);
+        assertEquals(Direction.RIGHT, at(0.15f, 0).direction);
+        assertEquals(State.GOOD, at(0.25f, 0).state);
+        assertEquals(State.GOOD, at(0.4f, 0).state);
         assertEquals(State.GOOD, at(0.65f, 0).state);
         assertEquals(State.BACK, at(0.9f, 0).state);
         assertEquals(Direction.LEFT, at(0.9f, 0).direction);

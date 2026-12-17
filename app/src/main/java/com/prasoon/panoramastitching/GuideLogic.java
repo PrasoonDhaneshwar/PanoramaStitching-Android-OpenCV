@@ -29,11 +29,13 @@ final class GuideLogic {
         }
     }
 
-    // Shifts as a fraction of the picture's width or height. Green is 20 to 45 % overlap.
+    // Shifts as a fraction of the picture's width or height. Green is 20 to 80 % overlap.
     static final float NOT_MOVED = 0.12f;
-    static final float GOOD_FROM = 0.55f;
+    static final float GOOD_FROM = 0.20f;
     static final float GOOD_TO = 0.80f;
     static final int MIN_FEATURES = 40;
+    // The faded edge of a neighbour is drawn this wide: lining the scene up with it gives this overlap
+    static final float TARGET_OVERLAP = 0.4f;
 
     /** Where a photo sits on the grid. */
     static final class Cell {
