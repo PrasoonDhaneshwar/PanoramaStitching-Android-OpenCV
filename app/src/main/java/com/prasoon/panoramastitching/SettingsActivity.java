@@ -3,6 +3,7 @@ package com.prasoon.panoramastitching;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.SeekBar;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
@@ -26,11 +27,14 @@ public class SettingsActivity extends AppCompatActivity {
         SeekBar quality = findViewById(R.id.quality);
         quality.setMax(100 - LOWEST_QUALITY);
         quality.setProgress(settings.quality() - LOWEST_QUALITY);
+        TextView value = findViewById(R.id.quality_value);
+        value.setText(getString(R.string.percent, settings.quality()));
         quality.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (fromUser) {
                     settings.setQuality(LOWEST_QUALITY + progress);
+                    value.setText(getString(R.string.percent, LOWEST_QUALITY + progress));
                 }
             }
 

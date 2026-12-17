@@ -39,14 +39,49 @@
     <string name="cd_quality">Quality</string>
     <string name="cd_autocrop">Auto-crop</string>
 
-    <string name="guide_first">Take the first photo. More photos can go sideways, up or down</string>
-    <string name="guide_taken">Photo taken. Move in any direction</string>
+    <string name="guide_first">Take the first photo</string>
+    <string name="guide_taken">Now move to the next spot</string>
     <string name="guide_keep">Keep moving %1$s</string>
     <string name="guide_back">Go back %1$s</string>
-    <string name="guide_good">Good overlap. Take the photo</string>
-    <string name="guide_unsure">Overlap cannot be judged</string>
+    <string name="guide_good">Good, take the photo</string>
+    <string name="guide_unsure">Can\u0027t see the overlap</string>
     <string name="dir_right">right</string>
     <string name="dir_down">down</string>
     <string name="dir_left">left</string>
     <string name="dir_up">up</string>
+
+    <string name="take_photos">Take photos</string>
+    <string name="continue_photos">Continue</string>
+    <string name="from_gallery">From gallery</string>
+    <string name="start_over">Start over</string>
+    <string name="label_new">New</string>
+    <string name="label_save">Save</string>
+    <string name="label_share">Share</string>
+    <string name="label_panorama">Panorama</string>
+    <string name="label_flat">Flat</string>
+    <string name="label_undo">Undo</string>
+    <string name="label_gallery">Gallery</string>
+    <string name="label_stitch">Stitch</string>
+    <string name="label_discard">Discard</string>
+    <string name="label_keep">Keep</string>
+    <string name="label_cancel">Cancel</string>
+    <string name="label_delete_all">Delete all</string>
+    <string name="title_keep">Keep your photos?</string>
+    <string name="title_delete_all">Delete all photos?</string>
+    <string name="failed_title">These photos don\u0027t overlap enough</string>
+    <string name="failed_hint">Each photo should share about a third with the next</string>
+    <string name="label_other_photos">Other photos</string>
+    <string name="label_retake">Retake</string>
+    <string name="label_format">Format</string>
+    <string name="label_quality">Quality</string>
+    <string name="label_crop">Auto-crop</string>
+    <string name="percent" translatable="false">%d%%</string>
+    <plurals name="photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="stitching">
+        <item quantity="one">Stitching %d photo</item>
+        <item quantity="other">Stitching %d photos</item>
+    </plurals>
 </resources>

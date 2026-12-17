@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -95,6 +96,7 @@ public class CameraActivity extends AppCompatActivity {
         badgeCircle = findViewById(R.id.badge_circle);
 
         findViewById(R.id.close).setOnClickListener(v -> close());
+        findViewById(R.id.start_over).setOnClickListener(v -> confirmDeleteAll());
         findViewById(R.id.settings).setOnClickListener(
                 v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.denied_close).setOnClickListener(v -> finish());
@@ -252,6 +254,8 @@ public class CameraActivity extends AppCompatActivity {
         ImageButton undo = findViewById(R.id.undo);
         undo.setImageResource(count == 0 ? R.drawable.ic_gallery : R.drawable.ic_undo);
         undo.setContentDescription(getString(count == 0 ? R.string.cd_gallery : R.string.cd_undo));
+        ((TextView) findViewById(R.id.undo_label)).setText(count == 0 ? R.string.label_gallery : R.string.label_undo);
+        findViewById(R.id.start_over).setVisibility(count == 0 ? View.GONE : View.VISIBLE);
         ImageButton stitch = findViewById(R.id.stitch);
         stitch.setEnabled(count >= 2);
         stitch.setBackgroundResource(count >= 2 ? R.drawable.round_accent : R.drawable.round_surface);
@@ -303,6 +307,8 @@ public class CameraActivity extends AppCompatActivity {
                 words = getString(R.string.guide_unsure);
                 break;
         }
+
+        ((TextView) findViewById(R.id.caption)).setText(words);
 
         // the badge only changes with the state, so that its animation runs smoothly
         String next = state + "/" + direction;
@@ -441,10 +447,7 @@ public class CameraActivity extends AppCompatActivity {
             finish();
             return;
         }
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_keep);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+        Dialog dialog = dialog(R.string.title_keep);
         dialog.findViewById(R.id.discard).setOnClickListener(v -> {
             dialog.dismiss();
             session.clear();
@@ -455,5 +458,37 @@ public class CameraActivity extends AppCompatActivity {
             finish();
         });
         dialog.show();
+    }
+
+    /** Asks before throwing away every photo taken so far, and stays on the camera. */
+    private void confirmDeleteAll() {
+        if (capturing || session.shots.isEmpty()) {
+            return;
+        }
+        Dialog dialog = dialog(R.string.title_delete_all);
+        ((TextView) dialog.findViewById(R.id.discard_label)).setText(R.string.label_delete_all);
+        ((TextView) dialog.findViewById(R.id.keep_label)).setText(R.string.label_cancel);
+        ImageButton cancel = dialog.findViewById(R.id.keep);
+        cancel.setImageResource(R.drawable.ic_close);
+        cancel.setBackgroundResource(R.drawable.round_scrim);
+        cancel.setImageTintList(getColorStateList(R.color.ink));
+        cancel.setContentDescription(getString(R.string.label_cancel));
+        dialog.findViewById(R.id.discard).setOnClickListener(v -> {
+            dialog.dismiss();
+            retakeCell = null;
+            session.clear();
+            photosChanged();
+        });
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private Dialog dialog(int title) {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_keep);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+        ((TextView) dialog.findViewById(R.id.dialog_title)).setText(title);
+        return dialog;
     }
 }

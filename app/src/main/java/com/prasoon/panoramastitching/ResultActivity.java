@@ -115,6 +115,8 @@ public class ResultActivity extends AppCompatActivity {
         // Stitching can take minutes; a sleeping screen would slow it down badly
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         animateTiles();
+        ((TextView) findViewById(R.id.stitching_text)).setText(
+                getResources().getQuantityString(R.plurals.stitching, session.shots.size(), session.shots.size()));
         job = new StitchJob(this, session.paths(), settings.autoCrop());
         job.listen(this::stitched);
         render();
@@ -213,11 +215,13 @@ public class ResultActivity extends AppCompatActivity {
         TextView left = findViewById(R.id.left_out);
         int used = job.used[selected];
         show(R.id.left_out, used < job.total());
-        left.setText(getString(R.string.count, used, job.total()));
+        left.setText(getString(R.string.cd_left_out, used, job.total()));
         left.setContentDescription(getString(R.string.cd_left_out, used, job.total()));
 
-        ImageButton save = findViewById(R.id.save);
-        save.setImageResource(saved ? R.drawable.ic_check : R.drawable.ic_save);
+        TextView save = findViewById(R.id.save);
+        save.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                saved ? R.drawable.ic_check : R.drawable.ic_save, 0, 0, 0);
+        save.setText(saved ? R.string.cd_saved : R.string.label_save);
         save.setBackgroundResource(saved ? R.drawable.pill_green : R.drawable.pill_accent);
         save.setContentDescription(getString(saved ? R.string.cd_saved : R.string.cd_save));
     }

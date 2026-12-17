@@ -20,21 +20,31 @@
     android:id="@+id/settings" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
     android:background="@drawable/round_scrim" android:contentDescription="@string/cd_settings" android:src="@drawable/ic_gear"
     app:tint="@color/ink" android:layout_gravity="top|end" android:layout_margin="20dp" />
-<LinearLayout android:layout_width="match_parent" android:layout_height="264dp" android:layout_gravity="bottom" android:background="@color/panel" android:orientation="vertical">
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="8dp" android:clipChildren="false">
+<LinearLayout android:layout_width="match_parent" android:layout_height="288dp" android:layout_gravity="bottom" android:background="@color/panel" android:orientation="vertical">
+    <TextView android:id="@+id/caption" android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center" android:paddingHorizontal="16dp"
+        android:accessibilityLiveRegion="none" android:maxLines="1" android:textColor="@color/ink" android:textSize="17sp" android:textStyle="bold" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="4dp" android:clipChildren="false">
       <com.prasoon.panoramastitching.GridMapView android:id="@+id/map" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="center" />
+      <TextView android:id="@+id/start_over" style="@style/Pill" android:layout_height="38dp" android:paddingHorizontal="14dp" android:textSize="14sp" android:layout_gravity="top|end" android:layout_marginEnd="12dp"
+          android:drawableStart="@drawable/ic_trash" android:text="@string/start_over" android:visibility="gone" />
     </FrameLayout>
     <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="32dp" android:layout_marginBottom="16dp">
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:gravity="center_horizontal" android:orientation="vertical">
       <ImageButton
     android:id="@+id/undo" style="@style/Round" android:layout_width="56dp" android:layout_height="56dp"
     android:background="@drawable/round_surface" android:contentDescription="@string/cd_gallery" android:src="@drawable/ic_gallery"
-    app:tint="@color/ink" android:layout_gravity="start|center_vertical"  />
+    app:tint="@color/ink"  />
+      <TextView android:id="@+id/undo_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/label_gallery" android:textColor="@color/mute" android:textSize="13sp" />
+    </LinearLayout>
       <ImageButton android:id="@+id/shutter" android:layout_width="80dp" android:layout_height="80dp" android:layout_gravity="center"
           android:background="@android:color/transparent" android:contentDescription="@string/cd_shutter" android:src="@drawable/shutter" android:scaleType="fitCenter" android:padding="0dp" />
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:gravity="center_horizontal" android:orientation="vertical">
       <ImageButton
     android:id="@+id/stitch" style="@style/Round" android:layout_width="56dp" android:layout_height="56dp"
     android:background="@drawable/round_surface" android:contentDescription="@string/cd_stitch" android:src="@drawable/ic_check"
-    app:tint="@color/ink" android:layout_gravity="end|center_vertical"  />
+    app:tint="@color/ink"  />
+      <TextView android:id="@+id/stitch_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/label_stitch" android:textColor="@color/mute" android:textSize="13sp" />
+    </LinearLayout>
     </FrameLayout>
   </LinearLayout>
 <FrameLayout android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:clickable="true" android:focusable="true" android:visibility="gone">
