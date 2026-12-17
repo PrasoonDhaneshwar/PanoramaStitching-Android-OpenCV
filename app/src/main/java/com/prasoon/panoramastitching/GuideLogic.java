@@ -81,23 +81,6 @@ final class GuideLogic {
         }
     }
 
-    /** Photos blur and the green window slips past above this, in frame widths per second. */
-    static final float TOO_FAST = 0.6f;
-
-    /**
-     * How fast the view is moving across the same photo, in frame widths per second,
-     * or -1 when the two readings cannot be compared.
-     */
-    static float speed(Reading before, Reading now, long millis) {
-        if (before == null || now == null || millis <= 0 || before.referenceId < 0
-                || before.referenceId != now.referenceId
-                || before.state == State.UNSURE || now.state == State.UNSURE) {
-            return -1;
-        }
-        float moved = (float) Math.hypot(now.dx - before.dx, now.dy - before.dy);
-        return moved * 1000f / millis;
-    }
-
     private GuideLogic() {
     }
 

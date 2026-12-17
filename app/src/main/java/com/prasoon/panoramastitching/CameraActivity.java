@@ -7,6 +7,10 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -53,6 +57,8 @@ public class CameraActivity extends AppCompatActivity {
     private static final String TAG = "Panorama";
     private static final long ANALYSIS_GAP_MS = 150;
     private static final long SLOW_HOLD_MS = 1500;
+    /** About 40 degrees a second: more than the photos can be taken in without blur and misses. */
+    private static final float TOO_FAST_RAD_PER_S = 0.7f;
     private static final long TIP_MS = 3500;
 
     private final GalleryImport gallery = new GalleryImport(this, R.id.undo);
@@ -69,9 +75,23 @@ public class CameraActivity extends AppCompatActivity {
     private GuideLogic.Reading reading;   // what is on screen
     private GuideLogic.Reading pending;   // seen once, shown if the next frame agrees
     private GuideLogic.Reading latest;    // the newest measurement
-    private GuideLogic.Reading lastSeen;  // the measurement before it, for the speed
-    private long lastSeenAt;
-    private float speedAverage;
+    private float turnRate;              // how fast the phone is turning, rad/s, smoothed
+    private SensorManager sensors;
+    private final SensorEventListener gyro = new SensorEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            // turning the camera sideways or up and down; rolling it does not matter
+            float rate = (float) Math.hypot(event.values[0], event.values[1]);
+            turnRate = 0.7f * turnRate + 0.3f * rate;
+            if (turnRate > TOO_FAST_RAD_PER_S && !session.shots.isEmpty()) {
+                showSlow(SLOW_HOLD_MS);
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
+    };
     private View slowCue;
     private final Runnable hideSlow = () -> slowCue.setVisibility(View.GONE);
     private GuideLogic.Cell retakeCell;   // set while a photo is being replaced
@@ -171,6 +191,20 @@ public class CameraActivity extends AppCompatActivity {
             showCamera(true);
         }
         photosChanged();
+        sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
+        Sensor gyroscope = sensors == null ? null : sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
+        if (gyroscope != null) {
+            sensors.registerListener(gyro, gyroscope, SensorManager.SENSOR_DELAY_GAME);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        if (sensors != null) {
+            sensors.unregisterListener(gyro);
+        }
+        turnRate = 0;
+        super.onPause();
     }
 
     @Override
@@ -246,7 +280,6 @@ public class CameraActivity extends AppCompatActivity {
             return;
         }
         latest = GuideLogic.read(match, session.shots.size(), latest);
-        checkSpeed(latest);
         // one odd frame must not make the guide flicker
         if (reading == null || latest.sameLook(reading) || latest.sameLook(pending)) {
             reading = latest;
@@ -257,30 +290,6 @@ public class CameraActivity extends AppCompatActivity {
         }
     }
 
-    /** Asks for a slower sweep when the view moves faster than the guide and the photos can follow. */
-    private void checkSpeed(GuideLogic.Reading now) {
-        long time = SystemClock.elapsedRealtime();
-        float speed = GuideLogic.speed(lastSeen, now, time - lastSeenAt);
-        // a fast sweep blurs the view so much that the photos can no longer be found
-        boolean blurred = lastSeen != null && lastSeen.referenceId >= 0
-                && now.state == GuideLogic.State.UNSURE && speedAverage > GuideLogic.TOO_FAST / 3;
-        if (!blurred) {
-            lastSeen = now;
-        }
-        lastSeenAt = time;
-        if (blurred) {
-            showSlow(SLOW_HOLD_MS);
-            return;
-        }
-        if (speed < 0) {
-            return;
-        }
-        speedAverage = 0.5f * speedAverage + 0.5f * speed;
-        if (speedAverage > GuideLogic.TOO_FAST) {
-            showSlow(SLOW_HOLD_MS);
-        }
-    }
-
     private void showSlow(long millis) {
         slowCue.setVisibility(View.VISIBLE);
         slowCue.removeCallbacks(hideSlow);
@@ -288,8 +297,6 @@ public class CameraActivity extends AppCompatActivity {
     }
 
     private void photosChanged() {
-        lastSeen = null;
-        speedAverage = 0;
         latest = session.shots.isEmpty() ? GuideLogic.read(new float[]{0}, 0, null) : null;
         reading = latest;
         pending = null;
