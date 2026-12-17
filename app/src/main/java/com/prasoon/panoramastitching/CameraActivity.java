@@ -57,8 +57,8 @@ public class CameraActivity extends AppCompatActivity {
     private static final String TAG = "Panorama";
     private static final long ANALYSIS_GAP_MS = 150;
     private static final long SLOW_HOLD_MS = 1500;
-    /** About 40 degrees a second: more than the photos can be taken in without blur and misses. */
-    private static final float TOO_FAST_RAD_PER_S = 0.7f;
+    /** About 23 degrees a second: faster than the green window can be caught. */
+    private static final float TOO_FAST_RAD_PER_S = 0.4f;
     private static final long TIP_MS = 3500;
 
     private final GalleryImport gallery = new GalleryImport(this, R.id.undo);
@@ -82,7 +82,7 @@ public class CameraActivity extends AppCompatActivity {
         public void onSensorChanged(SensorEvent event) {
             // turning the camera sideways or up and down; rolling it does not matter
             float rate = (float) Math.hypot(event.values[0], event.values[1]);
-            turnRate = 0.7f * turnRate + 0.3f * rate;
+            turnRate = 0.6f * turnRate + 0.4f * rate;
             if (turnRate > TOO_FAST_RAD_PER_S && !session.shots.isEmpty()) {
                 showSlow(SLOW_HOLD_MS);
             }
