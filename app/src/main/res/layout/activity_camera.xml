@@ -12,6 +12,10 @@
     <View android:id="@+id/flash" android:layout_width="0dp" android:layout_height="0dp" android:background="#FFFFFF" android:alpha="0"
         app:layout_constraintStart_toStartOf="@id/preview" app:layout_constraintEnd_toEndOf="@id/preview" app:layout_constraintTop_toTopOf="@id/preview" app:layout_constraintBottom_toBottomOf="@id/preview" />
   </androidx.constraintlayout.widget.ConstraintLayout>
+<TextView android:id="@+id/slow" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="26dp"
+    android:background="@drawable/pill_surface" android:drawableStart="@drawable/ic_hourglass" android:drawableTint="@color/accent" android:drawablePadding="8dp" android:gravity="center"
+    android:paddingStart="16dp" android:paddingEnd="18dp" android:text="@string/move_slowly" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" android:visibility="gone"
+    android:accessibilityLiveRegion="polite" />
 <ImageButton
     android:id="@+id/close" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
     android:background="@drawable/round_scrim" android:contentDescription="@string/cd_close" android:src="@drawable/ic_close"

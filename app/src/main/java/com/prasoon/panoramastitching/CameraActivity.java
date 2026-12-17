@@ -52,6 +52,8 @@ import java.util.concurrent.Executors;
 public class CameraActivity extends AppCompatActivity {
     private static final String TAG = "Panorama";
     private static final long ANALYSIS_GAP_MS = 150;
+    private static final long SLOW_HOLD_MS = 1500;
+    private static final long TIP_MS = 3500;
 
     private final GalleryImport gallery = new GalleryImport(this, R.id.undo);
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
@@ -67,6 +69,11 @@ public class CameraActivity extends AppCompatActivity {
     private GuideLogic.Reading reading;   // what is on screen
     private GuideLogic.Reading pending;   // seen once, shown if the next frame agrees
     private GuideLogic.Reading latest;    // the newest measurement
+    private GuideLogic.Reading lastSeen;  // the measurement before it, for the speed
+    private long lastSeenAt;
+    private float speedAverage;
+    private View slowCue;
+    private final Runnable hideSlow = () -> slowCue.setVisibility(View.GONE);
     private GuideLogic.Cell retakeCell;   // set while a photo is being replaced
     private Session.Shot reviewed;
     private String ghostKey = "";
@@ -97,6 +104,12 @@ public class CameraActivity extends AppCompatActivity {
         map = findViewById(R.id.map);
         badge = findViewById(R.id.badge);
         badgeCircle = findViewById(R.id.badge_circle);
+        slowCue = findViewById(R.id.slow);
+        com.prasoon.panoramastitching.Settings settings = new com.prasoon.panoramastitching.Settings(this);
+        if (!settings.slowTipSeen()) {
+            settings.setSlowTipSeen();
+            showSlow(TIP_MS);
+        }
 
         findViewById(R.id.close).setOnClickListener(v -> close());
         findViewById(R.id.start_over).setOnClickListener(v -> confirmDeleteAll());
@@ -233,6 +246,7 @@ public class CameraActivity extends AppCompatActivity {
             return;
         }
         latest = GuideLogic.read(match, session.shots.size(), latest);
+        checkSpeed(latest);
         // one odd frame must not make the guide flicker
         if (reading == null || latest.sameLook(reading) || latest.sameLook(pending)) {
             reading = latest;
@@ -243,7 +257,30 @@ public class CameraActivity extends AppCompatActivity {
         }
     }
 
+    /** Asks for a slower sweep when the view moves faster than the guide and the photos can follow. */
+    private void checkSpeed(GuideLogic.Reading now) {
+        long time = SystemClock.elapsedRealtime();
+        float speed = GuideLogic.speed(lastSeen, now, time - lastSeenAt);
+        lastSeen = now;
+        lastSeenAt = time;
+        if (speed < 0) {
+            return;
+        }
+        speedAverage = 0.5f * speedAverage + 0.5f * speed;
+        if (speedAverage > GuideLogic.TOO_FAST) {
+            showSlow(SLOW_HOLD_MS);
+        }
+    }
+
+    private void showSlow(long millis) {
+        slowCue.setVisibility(View.VISIBLE);
+        slowCue.removeCallbacks(hideSlow);
+        slowCue.postDelayed(hideSlow, millis);
+    }
+
     private void photosChanged() {
+        lastSeen = null;
+        speedAverage = 0;
         latest = session.shots.isEmpty() ? GuideLogic.read(new float[]{0}, 0, null) : null;
         reading = latest;
         pending = null;

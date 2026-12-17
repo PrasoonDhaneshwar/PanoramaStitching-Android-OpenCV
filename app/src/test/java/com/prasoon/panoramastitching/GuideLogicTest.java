@@ -20,6 +20,23 @@ public class GuideLogicTest {
     }
 
     @Test
+    public void speedIsFrameWidthsPerSecond() {
+        // half a frame in half a second
+        assertEquals(1f, GuideLogic.speed(at(0.2f, 0), at(0.7f, 0), 500), 0.001f);
+        // a slow, steady sweep stays under the limit
+        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(0.3f, 0), 500) < GuideLogic.TOO_FAST);
+        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(0.6f, 0), 500) > GuideLogic.TOO_FAST);
+    }
+
+    @Test
+    public void speedNeedsTwoComparableReadings() {
+        assertEquals(-1f, GuideLogic.speed(null, at(0.2f, 0), 500), 0);
+        assertEquals(-1f, GuideLogic.speed(at(0.2f, 0), at(0.3f, 0), 0), 0);
+        Reading blank = GuideLogic.read(new float[]{5}, 1, null);
+        assertEquals(-1f, GuideLogic.speed(at(0.2f, 0), blank, 500), 0);
+    }
+
+    @Test
     public void beforeTheFirstPhoto() {
         assertEquals(State.FIRST, GuideLogic.read(new float[]{500}, 0, null).state);
     }

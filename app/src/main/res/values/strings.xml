@@ -92,4 +92,5 @@
     <string name="hint_format">JPG makes smaller files. PNG keeps every detail.</string>
     <string name="hint_quality">Higher looks better but makes bigger files. Only for JPG.</string>
     <string name="hint_crop">Trims the uneven edges of the stitched picture</string>
+    <string name="move_slowly">Move slowly</string>
 </resources>

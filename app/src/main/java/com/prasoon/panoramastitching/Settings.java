@@ -43,6 +43,15 @@ final class Settings {
                 : theme == 2 ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     }
 
+    /** The "move slowly" tip is shown once, the first time the camera opens. */
+    boolean slowTipSeen() {
+        return preferences.getBoolean("slow_tip", false);
+    }
+
+    void setSlowTipSeen() {
+        preferences.edit().putBoolean("slow_tip", true).apply();
+    }
+
     boolean autoCrop() {
         return preferences.getBoolean("autocrop", true);
     }
