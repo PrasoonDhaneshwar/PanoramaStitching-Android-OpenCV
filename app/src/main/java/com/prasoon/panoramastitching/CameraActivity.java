@@ -261,12 +261,21 @@ public class CameraActivity extends AppCompatActivity {
     private void checkSpeed(GuideLogic.Reading now) {
         long time = SystemClock.elapsedRealtime();
         float speed = GuideLogic.speed(lastSeen, now, time - lastSeenAt);
-        lastSeen = now;
+        // a fast sweep blurs the view so much that the photos can no longer be found
+        boolean blurred = lastSeen != null && lastSeen.referenceId >= 0
+                && now.state == GuideLogic.State.UNSURE && speedAverage > GuideLogic.TOO_FAST / 3;
+        if (!blurred) {
+            lastSeen = now;
+        }
         lastSeenAt = time;
+        if (blurred) {
+            showSlow(SLOW_HOLD_MS);
+            return;
+        }
         if (speed < 0) {
             return;
         }
-        speedAverage = 0.7f * speedAverage + 0.3f * speed;
+        speedAverage = 0.5f * speedAverage + 0.5f * speed;
         if (speedAverage > GuideLogic.TOO_FAST) {
             showSlow(SLOW_HOLD_MS);
         }
