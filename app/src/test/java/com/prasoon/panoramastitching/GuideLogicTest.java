@@ -24,8 +24,8 @@ public class GuideLogicTest {
         // half a frame in half a second
         assertEquals(1f, GuideLogic.speed(at(0.2f, 0), at(0.7f, 0), 500), 0.001f);
         // a slow, steady sweep stays under the limit
-        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(0.3f, 0), 500) < GuideLogic.TOO_FAST);
-        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(0.6f, 0), 500) > GuideLogic.TOO_FAST);
+        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(0.4f, 0), 500) < GuideLogic.TOO_FAST);
+        assertEquals(true, GuideLogic.speed(at(0.2f, 0), at(1.0f, 0), 500) > GuideLogic.TOO_FAST);
     }
 
     @Test

@@ -266,7 +266,7 @@ public class CameraActivity extends AppCompatActivity {
         if (speed < 0) {
             return;
         }
-        speedAverage = 0.5f * speedAverage + 0.5f * speed;
+        speedAverage = 0.7f * speedAverage + 0.3f * speed;
         if (speedAverage > GuideLogic.TOO_FAST) {
             showSlow(SLOW_HOLD_MS);
         }
