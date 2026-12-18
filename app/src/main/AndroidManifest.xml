@@ -28,8 +28,8 @@
         <!-- these handle size changes themselves so that captured photos are not lost -->
         <activity
             android:name=".CameraActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:screenOrientation="portrait" />
+            android:configChanges="keyboardHidden"
+            android:screenOrientation="fullSensor" />
         <activity
             android:name=".ResultActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"

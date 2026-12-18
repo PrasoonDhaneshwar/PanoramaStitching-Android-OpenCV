@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The camera held sideways: the picture on the left, the map and buttons in a column on the right -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginEnd="300dp">
+    <androidx.camera.view.PreviewView android:id="@+id/preview" android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintDimensionRatio="W,4:3" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
+    <com.prasoon.panoramastitching.GuideOverlayView android:id="@+id/overlay" android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="@id/preview" app:layout_constraintEnd_toEndOf="@id/preview" app:layout_constraintTop_toTopOf="@id/preview" app:layout_constraintBottom_toBottomOf="@id/preview" />
+    <FrameLayout android:id="@+id/badge_circle" android:layout_width="120dp" android:layout_height="120dp" android:accessibilityLiveRegion="polite" android:focusable="true"
+        app:layout_constraintStart_toStartOf="@id/preview" app:layout_constraintEnd_toEndOf="@id/preview" app:layout_constraintTop_toTopOf="@id/preview" app:layout_constraintBottom_toBottomOf="@id/preview">
+      <ImageView android:id="@+id/badge" android:layout_width="72dp" android:layout_height="72dp" android:layout_gravity="center" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    </FrameLayout>
+    <View android:id="@+id/flash" android:layout_width="0dp" android:layout_height="0dp" android:background="#FFFFFF" android:alpha="0"
+        app:layout_constraintStart_toStartOf="@id/preview" app:layout_constraintEnd_toEndOf="@id/preview" app:layout_constraintTop_toTopOf="@id/preview" app:layout_constraintBottom_toBottomOf="@id/preview" />
+  </androidx.constraintlayout.widget.ConstraintLayout>
+<TextView android:id="@+id/slow" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_gravity="top|center_horizontal" android:layout_marginTop="16dp" android:layout_marginEnd="300dp"
+    android:background="@drawable/pill_surface" android:drawableStart="@drawable/ic_hourglass" android:drawableTint="@color/accent" android:drawablePadding="8dp" android:gravity="center"
+    android:paddingStart="16dp" android:paddingEnd="18dp" android:text="@string/move_slowly" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" android:visibility="gone"
+    android:accessibilityLiveRegion="polite" />
+<TextView android:id="@+id/orient_hint" android:maxWidth="420dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|start" android:layout_marginTop="68dp" android:layout_marginStart="12dp" 
+    android:background="@drawable/pill_surface" android:gravity="center" android:minHeight="44dp" android:paddingHorizontal="18dp" android:paddingVertical="8dp" android:textColor="@color/ink" android:textSize="14sp" android:visibility="gone" android:clickable="true" android:focusable="true" android:accessibilityLiveRegion="polite" />
+<ImageButton
+    android:id="@+id/close" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_scrim" android:contentDescription="@string/cd_close" android:src="@drawable/ic_close"
+    app:tint="@color/ink" android:layout_gravity="top|start" android:layout_margin="12dp" />
+<LinearLayout android:layout_width="300dp" android:layout_height="match_parent" android:layout_gravity="end" android:background="@color/panel" android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_margin="4dp" android:clipChildren="false">
+      <com.prasoon.panoramastitching.GridMapView android:id="@+id/map" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="center" />
+      <TextView android:id="@+id/start_over" style="@style/Pill" android:layout_height="38dp" android:paddingHorizontal="14dp" android:textSize="14sp" android:layout_gravity="top|end" android:layout_marginEnd="12dp" android:layout_marginTop="8dp"
+          android:drawableStart="@drawable/ic_trash" android:text="@string/start_over" android:visibility="gone" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginBottom="12dp">
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="start|center_vertical" android:gravity="center_horizontal" android:orientation="vertical">
+      <ImageButton
+    android:id="@+id/undo" style="@style/Round" android:layout_width="52dp" android:layout_height="52dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_gallery" android:src="@drawable/ic_gallery"
+    app:tint="@color/ink"  />
+      <TextView android:id="@+id/undo_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/label_gallery" android:textColor="@color/mute" android:textSize="13sp" />
+    </LinearLayout>
+      <ImageButton android:id="@+id/shutter" android:layout_width="76dp" android:layout_height="76dp" android:layout_gravity="center"
+          android:background="@android:color/transparent" android:contentDescription="@string/cd_shutter" android:src="@drawable/shutter" android:scaleType="fitCenter" android:padding="0dp" />
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="end|center_vertical" android:gravity="center_horizontal" android:orientation="vertical">
+      <ImageButton
+    android:id="@+id/stitch" style="@style/Round" android:layout_width="52dp" android:layout_height="52dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_stitch" android:src="@drawable/ic_check"
+    app:tint="@color/ink"  />
+      <TextView android:id="@+id/stitch_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/label_stitch" android:textColor="@color/mute" android:textSize="13sp" />
+    </LinearLayout>
+    </FrameLayout>
+  </LinearLayout>
+<FrameLayout android:id="@+id/review" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:clickable="true" android:focusable="true" android:visibility="gone">
+    <ImageButton
+    android:id="@+id/review_close" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_close" android:src="@drawable/ic_close"
+    app:tint="@color/ink" android:layout_gravity="top|start" android:layout_margin="12dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:paddingTop="16dp" android:paddingBottom="16dp">
+      <ImageView android:id="@+id/review_photo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="72dp" android:layout_marginEnd="16dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+      <LinearLayout android:layout_width="280dp" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipChildren="false">
+          <com.prasoon.panoramastitching.GridMapView android:id="@+id/review_map" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="center" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+          <ImageButton
+    android:id="@+id/review_delete" style="@style/Round" android:layout_width="68dp" android:layout_height="68dp"
+    android:background="@drawable/round_red" android:contentDescription="@string/cd_delete" android:src="@drawable/ic_trash"
+    app:tint="@color/on_color"   />
+          <ImageButton
+    android:id="@+id/review_retake" style="@style/Round" android:layout_width="68dp" android:layout_height="68dp"
+    android:background="@drawable/round_accent" android:contentDescription="@string/cd_retake" android:src="@drawable/ic_retake"
+    app:tint="@color/on_color"  android:layout_marginStart="32dp" />
+        </LinearLayout>
+      </LinearLayout>
+    </LinearLayout>
+  </FrameLayout>
+<LinearLayout android:id="@+id/denied" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg" android:gravity="center" android:orientation="vertical" android:clickable="true" android:visibility="gone">
+    <ImageView android:layout_width="72dp" android:layout_height="72dp"
+    android:src="@drawable/ic_camera_off" android:importantForAccessibility="no" app:tint="@color/mute"  />
+    <ImageButton
+    android:id="@+id/allow" style="@style/Round" android:layout_width="68dp" android:layout_height="68dp"
+    android:background="@drawable/round_accent" android:contentDescription="@string/cd_allow_camera" android:src="@drawable/ic_gear"
+    app:tint="@color/on_color"  android:layout_marginTop="24dp" />
+    <ImageButton
+    android:id="@+id/denied_close" style="@style/Round" android:layout_width="52dp" android:layout_height="52dp"
+    android:background="@drawable/round_surface" android:contentDescription="@string/cd_close" android:src="@drawable/ic_close"
+    app:tint="@color/ink"  android:layout_marginTop="16dp" />
+  </LinearLayout>
+</FrameLayout>

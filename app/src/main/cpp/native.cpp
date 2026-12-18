@@ -2,11 +2,13 @@
 
 #include <android/log.h>
 #include <jni.h>
+#include <opencv2/features2d.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/stitching.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <atomic>
 #include <string>
 #include <vector>
@@ -16,6 +18,7 @@ using namespace cv;
 namespace {
 
 const int FLAT = 1;
+const double TILT_FOR_SPHERE = 40; // degrees
 const double PANORAMA_ROWS[] = {1000, 1600, 2200}; // by detail level
 const double FLAT_PIXELS[] = {0, 12e6, 36e6};       // size of the Flat result, 0 = as worked on
 std::atomic<int> progress{0};
@@ -35,13 +38,37 @@ struct Placement {
 };
 Placement placed;
 
+// How far the photos look up and down from each other, in degrees: the angle between the highest and the
+// lowest optical axis above the horizon. The cameras are as the stitcher left them, upright by wave correction.
+double tiltSpread(const std::vector<detail::CameraParams> &cameras) {
+    double low = 90, high = -90;
+    for (const detail::CameraParams &camera : cameras) {
+        Mat rotation;
+        camera.R.convertTo(rotation, CV_64F);
+        // R takes the camera to the world, so its third column is where the camera looks, and the second element the height
+        const double tilt = asin(std::max(-1.0, std::min(1.0, rotation.at<double>(1, 2)))) * 180 / CV_PI;
+        low = std::min(low, tilt);
+        high = std::max(high, tilt);
+    }
+    return high - low;
+}
+
 // from and span place the work on the progress bar. With {reuse} the photos are not registered but
 // put where {reuse} says; with {keep} the placement found is kept for that.
 int stitchPanorama(const std::vector<Mat> &images, Mat &result, bool crop, double from, double span, int tries,
                    Placement *keep = nullptr, const Placement *reuse = nullptr) {
     Ptr<Stitcher> stitcher = Stitcher::create(Stitcher::PANORAMA);
+    // A cylinder around the upright keeps walls and pillars upright, where a sphere leans and bends them.
+    // It is only used until the photos reach far up or down (see tiltSpread), where a sphere does better.
+    stitcher->setWarper(makePtr<CylindricalWarper>());
+    // each colour channel is levelled on its own, so that photos taken with the exposure free, and with
+    // a little shift of colour, are brought to common ground
+    stitcher->setExposureCompensator(makePtr<detail::BlocksChannelsCompensator>(32, 32, 1));
     // the default of 1.0 silently dropped half of a real handheld set
     stitcher->setPanoConfidenceThresh(0.6);
+    // SIFT finds far more reliable matches than the default ORB: it joins photos ORB could not (a close corner,
+    // 3 of 6 became 6 of 6) and lines up near objects, so that a poster in a close room is no longer torn
+    stitcher->setFeaturesFinder(SIFT::create(0));
     Mat pano;
     if (reuse) {
         std::vector<Mat> used;
@@ -61,6 +88,11 @@ int stitchPanorama(const std::vector<Mat> &images, Mat &result, bool crop, doubl
             keep->cameras = stitcher->cameras();
             keep->component = stitcher->component();
         }
+    }
+    {
+        const double spread = tiltSpread(stitcher->cameras());
+        __android_log_print(ANDROID_LOG_INFO, "Panorama", "photos look up and down by %.0f degrees", spread);
+        if (spread > TILT_FOR_SPHERE) stitcher->setWarper(makePtr<SphericalWarper>());
     }
     reportProgress(from + 0.6 * span);
     if (stitcher->composePanorama(pano) != Stitcher::OK) return 0;

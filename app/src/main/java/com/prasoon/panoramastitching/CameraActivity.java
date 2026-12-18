@@ -11,13 +11,14 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.media.MediaActionSound;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 import android.util.Size;
-import android.view.Surface;
+import android.view.OrientationEventListener;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageButton;
@@ -30,6 +31,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import android.hardware.camera2.CaptureRequest;
+import androidx.camera.camera2.interop.Camera2CameraControl;
+import androidx.camera.camera2.interop.CaptureRequestOptions;
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop;
+import androidx.camera.core.Camera;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageCapture;
@@ -68,6 +74,8 @@ public class CameraActivity extends AppCompatActivity {
     private Session session;
     private ExecutorService analysisThread;
     private ImageCapture imageCapture;
+    private Camera camera;
+    private final MediaActionSound sounds = new MediaActionSound();
     private boolean cameraBound;
     private boolean capturing;
     private long lastAnalysis;
@@ -92,6 +100,9 @@ public class CameraActivity extends AppCompatActivity {
         public void onAccuracyChanged(Sensor sensor, int accuracy) {
         }
     };
+    private View orientHint;
+    private int heldSideways = -1;   // how the phone is held: 1 sideways, 0 upright, -1 unclear
+    private OrientationEventListener holding;
     private View slowCue;
     private final Runnable hideSlow = () -> slowCue.setVisibility(View.GONE);
     private GuideLogic.Cell retakeCell;   // set while a photo is being replaced
@@ -111,10 +122,13 @@ public class CameraActivity extends AppCompatActivity {
         // the camera is always dark, whatever the theme
         getDelegate().setLocalNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         super.onCreate(savedInstanceState);
+        session = Session.get(this);
+        // follows how the phone is held until the first photo; after that every photo is the same way up
+        setRequestedOrientation(session.orientation);
         setContentView(R.layout.activity_camera);
         Ui.edgeToEdge(this, findViewById(R.id.root));
-        session = Session.get(this);
         analysisThread = Executors.newSingleThreadExecutor();
+        sounds.load(MediaActionSound.SHUTTER_CLICK);
 
         preview = findViewById(R.id.preview);
         // a texture, so that it composes with the views drawn over it
@@ -125,6 +139,22 @@ public class CameraActivity extends AppCompatActivity {
         badge = findViewById(R.id.badge);
         badgeCircle = findViewById(R.id.badge_circle);
         slowCue = findViewById(R.id.slow);
+        orientHint = findViewById(R.id.orient_hint);
+        orientHint.setOnClickListener(v -> confirmDeleteAll());
+        holding = new OrientationEventListener(this) {
+            @Override
+            public void onOrientationChanged(int degrees) {
+                if (degrees < 0) {
+                    return;
+                }
+                boolean sideways = (degrees >= 60 && degrees <= 120) || (degrees >= 240 && degrees <= 300);
+                boolean upright = degrees <= 30 || degrees >= 330 || (degrees >= 150 && degrees <= 210);
+                if (sideways || upright) {
+                    heldSideways = sideways ? 1 : 0;
+                    updateOrientHint();
+                }
+            }
+        };
         com.prasoon.panoramastitching.Settings settings = new com.prasoon.panoramastitching.Settings(this);
         if (!settings.slowTipSeen()) {
             settings.setSlowTipSeen();
@@ -196,6 +226,9 @@ public class CameraActivity extends AppCompatActivity {
         if (gyroscope != null) {
             sensors.registerListener(gyro, gyroscope, SensorManager.SENSOR_DELAY_GAME);
         }
+        if (holding.canDetectOrientation()) {
+            holding.enable();
+        }
     }
 
     @Override
@@ -203,6 +236,7 @@ public class CameraActivity extends AppCompatActivity {
         if (sensors != null) {
             sensors.unregisterListener(gyro);
         }
+        holding.disable();
         turnRate = 0;
         super.onPause();
     }
@@ -210,6 +244,7 @@ public class CameraActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         analysisThread.shutdown();
+        sounds.release();
         super.onDestroy();
     }
 
@@ -235,14 +270,16 @@ public class CameraActivity extends AppCompatActivity {
         ResolutionSelector fourThree = new ResolutionSelector.Builder()
                 .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                 .build();
+        // photos and guide frames come out the way up the screen shows them
+        int rotation = getWindowManager().getDefaultDisplay().getRotation();
         Preview previewCase = new Preview.Builder()
                 .setResolutionSelector(fourThree)
-                .setTargetRotation(Surface.ROTATION_0)
+                .setTargetRotation(rotation)
                 .build();
         previewCase.setSurfaceProvider(preview.getSurfaceProvider());
         imageCapture = new ImageCapture.Builder()
                 .setResolutionSelector(fourThree)
-                .setTargetRotation(Surface.ROTATION_0)
+                .setTargetRotation(rotation)
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build();
         ImageAnalysis analysis = new ImageAnalysis.Builder()
@@ -251,12 +288,13 @@ public class CameraActivity extends AppCompatActivity {
                         .setResolutionStrategy(new ResolutionStrategy(new Size(640, 480),
                                 ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
                         .build())
-                .setTargetRotation(Surface.ROTATION_0)
+                .setTargetRotation(rotation)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                 .build();
         analysis.setAnalyzer(analysisThread, this::analyze);
         provider.unbindAll();
-        provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewCase, imageCapture, analysis);
+        camera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewCase, imageCapture, analysis);
+        holdLook();
     }
 
     private void analyze(@NonNull ImageProxy image) {
@@ -290,6 +328,37 @@ public class CameraActivity extends AppCompatActivity {
         }
     }
 
+    /** Says so when the phone is turned the other way from the photos taken, and offers to start over. */
+    private void updateOrientHint() {
+        boolean photosSideways = getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        boolean differs = !session.shots.isEmpty() && heldSideways >= 0 && (heldSideways == 1) != photosSideways;
+        if (differs) {
+            ((TextView) orientHint).setText(photosSideways ? R.string.hint_turn_landscape : R.string.hint_turn_portrait);
+        }
+        orientHint.setVisibility(differs ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * With photos taken, white balance stays as it was for the first, so that the photos
+     * do not show as patches of another colour where they join. Exposure is left free, as a locked one
+     * comes out too dark or bright for a scene that changes; the stitcher levels the photos instead.
+     */
+    @androidx.annotation.OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void holdLook() {
+        if (camera == null) {
+            return;
+        }
+        Camera2CameraControl control = Camera2CameraControl.from(camera.getCameraControl());
+        if (session.shots.isEmpty()) {
+            control.clearCaptureRequestOptions();
+        } else {
+            control.setCaptureRequestOptions(new CaptureRequestOptions.Builder()
+                    .setCaptureRequestOption(CaptureRequest.CONTROL_AWB_LOCK, true)
+                    .build());
+        }
+    }
+
     private void showSlow(long millis) {
         slowCue.setVisibility(View.VISIBLE);
         slowCue.removeCallbacks(hideSlow);
@@ -305,6 +374,10 @@ public class CameraActivity extends AppCompatActivity {
         render();
 
         int count = session.shots.size();
+        session.lockOrientation(getWindowManager().getDefaultDisplay().getRotation());
+        updateOrientHint();
+        holdLook();
+        setRequestedOrientation(session.orientation);
         ImageButton undo = findViewById(R.id.undo);
         undo.setImageResource(count == 0 ? R.drawable.ic_gallery : R.drawable.ic_undo);
         undo.setContentDescription(getString(count == 0 ? R.string.cd_gallery : R.string.cd_undo));
@@ -456,6 +529,7 @@ public class CameraActivity extends AppCompatActivity {
         capturing = true;
         // where the camera pointed when the button was pressed
         GuideLogic.Reading at = latest;
+        sounds.play(MediaActionSound.SHUTTER_CLICK);
         File file = session.newPhotoFile();
         imageCapture.takePicture(new ImageCapture.OutputFileOptions.Builder(file).build(),
                 ContextCompat.getMainExecutor(this), new ImageCapture.OnImageSavedCallback() {

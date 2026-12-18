@@ -1,6 +1,8 @@
 package com.prasoon.panoramastitching;
 
 import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.view.Surface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
@@ -37,6 +39,8 @@ final class Session {
     final ExecutorService background = Executors.newSingleThreadExecutor();
 
     final List<Shot> shots = new ArrayList<>();
+    /** The screen orientation the camera is held to: free before the first photo, then the one it was in. */
+    int orientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
     private final File directory;
     private int nextId;
     private int nextFile;
@@ -68,6 +72,36 @@ final class Session {
     /** Safe to call from any thread. */
     synchronized File newPhotoFile() {
         return new File(directory, "photo_" + (nextFile++) + ".jpg");
+    }
+
+    /** With photos taken, keeps the screen the way it was for the first one; with none, frees it again. */
+    void lockOrientation(int displayRotation) {
+        if (shots.isEmpty()) {
+            orientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
+        } else if (orientation == ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR) {
+            switch (displayRotation) {
+                case Surface.ROTATION_90:
+                    orientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
+                    break;
+                case Surface.ROTATION_180:
+                    orientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
+                    break;
+                case Surface.ROTATION_270:
+                    orientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+                    break;
+                default:
+                    orientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+            }
+        }
+    }
+
+    /** Whether the photos are wider than tall, judged by the first one. */
+    boolean landscape() {
+        if (shots.isEmpty()) {
+            return false;
+        }
+        Bitmap first = bitmap(shots.get(0), 96);
+        return first != null && first.getWidth() > first.getHeight();
     }
 
     Shot add(File file, GuideLogic.Cell cell) {
@@ -120,6 +154,7 @@ final class Session {
     }
 
     void clear() {
+        orientation = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
         for (Shot shot : new ArrayList<>(shots)) {
             remove(shot);
         }

@@ -16,6 +16,8 @@
     android:background="@drawable/pill_surface" android:drawableStart="@drawable/ic_hourglass" android:drawableTint="@color/accent" android:drawablePadding="8dp" android:gravity="center"
     android:paddingStart="16dp" android:paddingEnd="18dp" android:text="@string/move_slowly" android:textColor="@color/ink" android:textSize="15sp" android:textStyle="bold" android:visibility="gone"
     android:accessibilityLiveRegion="polite" />
+<TextView android:id="@+id/orient_hint" android:maxWidth="340dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:layout_marginTop="84dp" android:layout_marginHorizontal="24dp"
+    android:background="@drawable/pill_surface" android:gravity="center" android:minHeight="44dp" android:paddingHorizontal="18dp" android:paddingVertical="8dp" android:textColor="@color/ink" android:textSize="14sp" android:visibility="gone" android:clickable="true" android:focusable="true" android:accessibilityLiveRegion="polite" />
 <ImageButton
     android:id="@+id/close" style="@style/Round" android:layout_width="48dp" android:layout_height="48dp"
     android:background="@drawable/round_scrim" android:contentDescription="@string/cd_close" android:src="@drawable/ic_close"

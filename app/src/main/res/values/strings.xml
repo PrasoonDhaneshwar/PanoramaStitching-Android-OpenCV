@@ -93,4 +93,6 @@
     <string name="hint_quality">Higher looks better but makes bigger files. Only for JPG.</string>
     <string name="hint_crop">Trims the uneven edges of the stitched picture</string>
     <string name="move_slowly">Move slowly</string>
+    <string name="hint_turn_landscape">Photos so far are landscape. Tap to start over in portrait</string>
+<string name="hint_turn_portrait">Photos so far are portrait. Tap to start over in landscape</string>
 </resources>

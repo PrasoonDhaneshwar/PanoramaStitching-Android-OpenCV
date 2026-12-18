@@ -275,6 +275,7 @@ public class ResultActivity extends AppCompatActivity {
             show(FAILS[mode], job.done[mode] && job.result[mode] == null);
         }
 
+
         // some photos may not have fitted
         TextView left = findViewById(R.id.left_out);
         int used = job.used[selected];
@@ -298,8 +299,9 @@ public class ResultActivity extends AppCompatActivity {
     private void animateTiles() {
         FrameLayout tiles = findViewById(R.id.tiles);
         tiles.removeAllViews();
-        int width = Ui.dp(this, 96), height = Ui.dp(this, 122);
-        int stepX = Ui.dp(this, 100), stepY = Ui.dp(this, 128);
+        boolean wide = session.landscape();
+        int width = Ui.dp(this, wide ? 122 : 96), height = Ui.dp(this, wide ? 96 : 122);
+        int stepX = width + Ui.dp(this, 4), stepY = height + Ui.dp(this, 6);
         int minCol = Integer.MAX_VALUE, minRow = Integer.MAX_VALUE;
         int maxCol = Integer.MIN_VALUE, maxRow = Integer.MIN_VALUE;
         for (Session.Shot shot : session.shots) {

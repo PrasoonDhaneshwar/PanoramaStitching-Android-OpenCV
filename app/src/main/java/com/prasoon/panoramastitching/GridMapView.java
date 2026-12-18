@@ -12,7 +12,8 @@ import androidx.core.util.Consumer;
 
 /** Mini map of the grid: the photos where they sit, plus a dashed box for the live view. */
 public class GridMapView extends FrameLayout {
-    private static final int CELL_W = 48, CELL_H = 56, GAP = 4;
+    private static final int LONG = 56, SHORT = 48, GAP = 4;
+    private int cellW = SHORT, cellH = LONG;
 
     private final View live;
     private final GradientDrawable liveShape = new GradientDrawable();
@@ -39,6 +40,11 @@ public class GridMapView extends FrameLayout {
      */
     void show(Session session, float liveCol, float liveRow, int color, Session.Shot selected,
               Consumer<Session.Shot> onTap) {
+        boolean landscape = session.shots.isEmpty()
+                ? getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                : session.landscape();
+        cellW = landscape ? LONG : SHORT;
+        cellH = landscape ? SHORT : LONG;
         boolean hasLive = !Float.isNaN(liveCol);
         float left = Float.MAX_VALUE, top = Float.MAX_VALUE, right = -Float.MAX_VALUE, bottom = -Float.MAX_VALUE;
         for (Session.Shot shot : session.shots) {
@@ -60,8 +66,8 @@ public class GridMapView extends FrameLayout {
         }
         minCol = (int) Math.floor(left);
         minRow = (int) Math.floor(top);
-        int width = (int) Math.ceil((right - minCol + 1) * step(CELL_W));
-        int height = (int) Math.ceil((bottom - minRow + 1) * step(CELL_H));
+        int width = (int) Math.ceil((right - minCol + 1) * step(cellW));
+        int height = (int) Math.ceil((bottom - minRow + 1) * step(cellH));
 
         StringBuilder key = new StringBuilder();
         for (Session.Shot shot : session.shots) {
@@ -75,7 +81,7 @@ public class GridMapView extends FrameLayout {
                 Session.Shot shot = session.shots.get(i);
                 addPhoto(session, shot, i + 1, shot == selected, onTap);
             }
-            addView(live, new LayoutParams(Ui.dp(getContext(), CELL_W), Ui.dp(getContext(), CELL_H)));
+            addView(live, new LayoutParams(Ui.dp(getContext(), cellW), Ui.dp(getContext(), cellH)));
         }
 
         live.setVisibility(hasLive ? VISIBLE : GONE);
@@ -83,8 +89,8 @@ public class GridMapView extends FrameLayout {
             liveShape.setColor(0x24FFFFFF);
             liveShape.setCornerRadius(Ui.dp(getContext(), 6));
             liveShape.setStroke(Ui.dp(getContext(), 3), color, Ui.dp(getContext(), 7), Ui.dp(getContext(), 5));
-            live.setTranslationX((liveCol - minCol) * step(CELL_W));
-            live.setTranslationY((liveRow - minRow) * step(CELL_H));
+            live.setTranslationX((liveCol - minCol) * step(cellW));
+            live.setTranslationY((liveRow - minRow) * step(cellH));
         }
 
         ViewGroup.LayoutParams size = getLayoutParams();
@@ -108,7 +114,7 @@ public class GridMapView extends FrameLayout {
         Context context = getContext();
         ImageView image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setImageBitmap(session.bitmap(shot, Ui.dp(context, CELL_H)));
+        image.setImageBitmap(session.bitmap(shot, Ui.dp(context, cellH)));
         GradientDrawable ring = new GradientDrawable();
         ring.setColor(0);
         ring.setCornerRadius(Ui.dp(context, 6));
@@ -123,9 +129,9 @@ public class GridMapView extends FrameLayout {
         image.setContentDescription(context.getString(R.string.cd_photo, number,
                 shot.cell.row - minRow + 1, shot.cell.col - minCol + 1));
         image.setOnClickListener(v -> onTap.accept(shot));
-        LayoutParams params = new LayoutParams(Ui.dp(context, CELL_W), Ui.dp(context, CELL_H));
-        params.leftMargin = (shot.cell.col - minCol) * step(CELL_W);
-        params.topMargin = (shot.cell.row - minRow) * step(CELL_H);
+        LayoutParams params = new LayoutParams(Ui.dp(context, cellW), Ui.dp(context, cellH));
+        params.leftMargin = (shot.cell.col - minCol) * step(cellW);
+        params.topMargin = (shot.cell.row - minRow) * step(cellH);
         addView(image, params);
     }
 }
