@@ -38,6 +38,16 @@ These are the Play Store images.
 |:---:|:---:|:---:|:---:|:---:|:---:|
 | <img src="store/screenshots/01-CameraGood.png" width="130" alt="Camera with a green border when the overlap is good" /> | <img src="store/screenshots/02-CameraDown.png" width="130" alt="Camera with an arrow showing where to move" /> | <img src="store/screenshots/03-CameraSlow.png" width="130" alt="Camera asking for a slower sweep" /> | <img src="store/screenshots/04-Stitching.png" width="130" alt="Stitching progress" /> | <img src="store/screenshots/05-ResultPano.png" width="130" alt="Result with Panorama and Flat to choose from" /> | <img src="store/screenshots/06-Settings.png" width="130" alt="Settings" /> |
 
+## 🎬 See it in action
+
+**Camera guide:** the border turns green when the overlap is right, and an arrow shows where to move.
+
+<img src="docs/gifs/camera-guide.gif" width="240" alt="Taking six photos with the green and yellow overlap guide" />
+
+| Stitch | Panorama or Flat | Zoom | Save |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/gifs/stitching.gif" width="190" alt="Stitching progress and the first result" /> | <img src="docs/gifs/modes.gif" width="190" alt="Switching from Panorama to Flat" /> | <img src="docs/gifs/zoom.gif" width="190" alt="Pinch to zoom into the result" /> | <img src="docs/gifs/save.gif" width="190" alt="Saving the picture" /> |
+
 ## 👇 Get started
 
 1. Open the app and tap the camera, or pick photos from the gallery.
