@@ -21,6 +21,7 @@ final class StitchJob {
     private static int count;
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Context context;
     private final File directory;
     private final String[] paths;
     final int detail;
@@ -37,6 +38,7 @@ final class StitchJob {
     boolean replaced; // the Panorama was replaced by a larger one; reset by whoever noticed
 
     StitchJob(Context context, String[] paths, boolean crop) {
+        this.context = context.getApplicationContext();
         this.paths = paths;
         detail = Detail.pick(context);
         File root = new File(context.getCacheDir(), "results");
@@ -68,7 +70,13 @@ final class StitchJob {
         File output = new File(directory, "mode" + mode + ".png");
         running = mode;
         boolean quick = mode == NativePanorama.PANORAMA && detail > 0;
-        int joined = NativePanorama.stitch(paths, output.getPath(), mode, crop, detail, tries, quick ? 1 : 0, 0);
+        Interrupted.begin(context);
+        final int joined;
+        try {
+            joined = NativePanorama.stitch(paths, output.getPath(), mode, crop, detail, tries, quick ? 1 : 0, 0);
+        } finally {
+            Interrupted.end(context);
+        }
         if (mode == NativePanorama.PANORAMA && joined == 0 && !retrying) {
             // registration is partly chance, so it gets more goes once Flat is done
             retrying = true;
@@ -96,8 +104,17 @@ final class StitchJob {
 
     private void improve(boolean crop, int known) {
         File output = new File(directory, "mode0b.png");
-        int joined = cancelled ? 0 : NativePanorama.stitch(paths, output.getPath(), NativePanorama.PANORAMA,
-                crop, detail, 1, 2, known);
+        int stitched = 0;
+        if (!cancelled) {
+            Interrupted.begin(context);
+            try {
+                stitched = NativePanorama.stitch(paths, output.getPath(), NativePanorama.PANORAMA,
+                        crop, detail, 1, 2, known);
+            } finally {
+                Interrupted.end(context);
+            }
+        }
+        final int joined = stitched;
         main.post(() -> {
             improving = false;
             if (cancelled) {

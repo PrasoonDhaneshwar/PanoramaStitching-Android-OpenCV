@@ -24,6 +24,8 @@
     <string name="cd_saved">Saved to Pictures</string>
     <string name="cd_save_failed">Could not save</string>
     <string name="storage_denied">Allow storage access to save the photo to Pictures</string>
+    <string name="interrupted_title">The last picture was not finished</string>
+    <string name="interrupted_message">Super Panorama was closed while it was stitching, most likely because the phone ran out of memory. Try fewer photos, or a smaller set at a time.</string>
     <string name="cd_rotate">Rotate picture</string>
     <string name="cd_new">New panorama</string>
     <string name="cd_panorama">Panorama</string>

@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.List;
@@ -41,6 +42,13 @@ public class HomeActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         showResume();
+        if (Interrupted.take(this)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.interrupted_title)
+                    .setMessage(R.string.interrupted_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
     }
 
     /** Photos left over from before are shown, so that they are never a surprise on the camera. */
