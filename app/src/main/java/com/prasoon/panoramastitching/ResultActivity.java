@@ -19,6 +19,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -44,6 +45,9 @@ public class ResultActivity extends AppCompatActivity {
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
                     save();
+                } else {
+                    failedToWrite();
+                    Toast.makeText(this, R.string.storage_denied, Toast.LENGTH_LONG).show();
                 }
             });
     private final ExecutorService files = Executors.newSingleThreadExecutor();

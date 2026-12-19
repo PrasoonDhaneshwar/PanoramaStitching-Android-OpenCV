@@ -23,6 +23,7 @@
     <string name="cd_save">Save</string>
     <string name="cd_saved">Saved to Pictures</string>
     <string name="cd_save_failed">Could not save</string>
+    <string name="storage_denied">Allow storage access to save the photo to Pictures</string>
     <string name="cd_rotate">Rotate picture</string>
     <string name="cd_new">New panorama</string>
     <string name="cd_panorama">Panorama</string>

@@ -217,9 +217,8 @@ public class CameraActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (hasCameraPermission()) {
-            showCamera(true);
-        }
+        // also covers a denial whose result callback did not reach showCamera (seen on Android 6)
+        showCamera(hasCameraPermission());
         photosChanged();
         sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
         Sensor gyroscope = sensors == null ? null : sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
