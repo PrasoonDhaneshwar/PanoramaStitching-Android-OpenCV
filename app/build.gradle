@@ -19,7 +19,7 @@ android {
     ndkVersion '30.0.16248370'
 
     defaultConfig {
-        applicationId "com.prasoon.superpanorama"
+        applicationId "com.prasoon.panoramastitching"
         minSdk 23
         targetSdk 36
         versionCode 3

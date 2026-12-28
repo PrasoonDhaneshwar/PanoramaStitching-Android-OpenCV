@@ -2,7 +2,7 @@
 
 ## 3.0 (2026-12-20)
 
-- App renamed Super Panorama (application ID `com.prasoon.superpanorama`).
+- App renamed Super Panorama. It updates 2.0 in place when signed with the same key.
 - New screens: home, camera with live overlap guide, import from gallery, result and settings.
 - Panorama and Flat modes, chosen after the photos are taken.
 - Rows and columns of photos, thumbnails, undo and retake.
